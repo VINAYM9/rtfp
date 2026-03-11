@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HackBridge — CVR College of Engineering</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --orange:#FF5C00;--yellow:#FFD000;--cyan:#00E5FF;--pink:#FF2D78;
+  --green:#00FF94;--violet:#8B5CF6;--ink:#0A0A0F;--ink2:#111118;
+  --surface:#16161F;--surface2:#1E1E2A;--border:rgba(255,255,255,0.07);
+  --text:#F0EEF8;--muted:rgba(240,238,248,0.45);--sidebar:220px;
+}
+html,body{height:100%;font-family:'Cabinet Grotesk',sans-serif;background:var(--ink);color:var(--text);overflow:hidden}
+
+/* ══════════════════════════════════════════════════
+   SHARED BACKGROUND
+══════════════════════════════════════════════════ */
+.bg-fixed{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.15;animation:drift 14s ease-in-out infinite alternate}
+.orb1{width:700px;height:700px;background:var(--orange);top:-250px;left:-180px;animation-delay:0s}
+.orb2{width:600px;height:600px;background:var(--cyan);bottom:-250px;right:-150px;animation-delay:-5s}
+.orb3{width:400px;height:400px;background:var(--pink);top:45%;left:52%;animation-delay:-8s}
+.orb4{width:300px;height:300px;background:var(--yellow);bottom:5%;left:18%;animation-delay:-3s}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);
+  background-size:50px 50px}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(50px,60px) scale(1.12)}}
+
+/* ══════════════════════════════════════════════════
+   PAGE SYSTEM — screens slide in/out
+══════════════════════════════════════════════════ */
+.screen{position:fixed;inset:0;z-index:10;display:flex;
+  transition:opacity .5s ease,transform .5s ease;
+  opacity:0;transform:translateY(30px);pointer-events:none}
+.screen.active{opacity:1;transform:translateY(0);pointer-events:all}
+.screen.exit{opacity:0;transform:translateY(-30px);pointer-events:none}
+
+/* ══════════════════════════════════════════════════
+   LOGIN SCREEN
+══════════════════════════════════════════════════ */
+#screen-login{align-items:stretch}
+
+.login-left{
+  flex:1;display:flex;flex-direction:column;justify-content:space-between;
+  padding:48px 56px;position:relative;overflow:hidden;z-index:1;
+}
+.login-left::after{content:'';position:absolute;right:0;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,transparent,var(--orange),var(--cyan),transparent);opacity:.35}
+
+.logo{display:flex;align-items:center;gap:12px;animation:fadeUp .5s ease both}
+.logo-mark{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--orange),var(--yellow));
+  display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 8px 32px rgba(255,92,0,.4)}
+.logo-text{font-family:'Clash Display',sans-serif;font-weight:700;font-size:22px;letter-spacing:-.02em}
+.logo-text span{color:var(--orange)}
+
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px;padding-bottom:40px}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--cyan);animation:fadeUp .5s .1s ease both}
+.hero-tag::before{content:'';width:24px;height:2px;background:var(--cyan);border-radius:2px}
+.hero h1{font-family:'Clash Display',sans-serif;font-size:clamp(34px,3.8vw,54px);font-weight:700;
+  line-height:1.05;letter-spacing:-.03em;animation:fadeUp .5s .15s ease both}
+.hero h1 .g1{display:block;background:linear-gradient(90deg,var(--orange),var(--yellow));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero h1 .g2{display:block;background:linear-gradient(90deg,var(--cyan),var(--green));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:15px;color:var(--muted);max-width:380px;line-height:1.7;animation:fadeUp .5s .2s ease both}
+
+.pills{display:flex;flex-wrap:wrap;gap:10px;animation:fadeUp .5s .25s ease both}
+.pill{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:100px;
+  border:1px solid var(--border);background:rgba(255,255,255,0.04);font-size:12px;font-weight:500;color:var(--muted);
+  backdrop-filter:blur(8px);transition:all .2s}
+.pill:hover{border-color:rgba(255,255,255,0.2);color:var(--text)}
+.pill-dot{width:6px;height:6px;border-radius:50%}
+
+.stats-row{display:flex;gap:32px;animation:fadeUp .5s .3s ease both}
+.stat-num{font-family:'Clash Display',sans-serif;font-size:28px;font-weight:700;
+  background:linear-gradient(135deg,var(--yellow),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* RIGHT PANEL */
+.login-right{
+  width:480px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;
+  padding:48px 52px;background:rgba(20,20,32,.65);backdrop-filter:blur(40px);
+  border-left:1px solid var(--border);position:relative;overflow-y:auto;z-index:1;
+}
+.login-right::-webkit-scrollbar{width:0}
+
+.live-badge{position:absolute;top:28px;right:28px;background:linear-gradient(135deg,var(--green),#00B86B);
+  color:var(--ink);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  padding:5px 14px;border-radius:100px;display:flex;align-items:center;gap:6px;
+  box-shadow:0 4px 16px rgba(0,255,148,.3);animation:pulseGlow 2s ease-in-out infinite}
+.live-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--ink);animation:blink 1s infinite}
+
+/* TABS */
+.tabs{display:flex;background:var(--surface);border-radius:14px;padding:5px;
+  margin-bottom:32px;border:1px solid var(--border);animation:fadeUp .5s .05s ease both}
+.tab-btn{flex:1;padding:10px;border:none;background:transparent;border-radius:10px;
+  font-family:'Cabinet Grotesk',sans-serif;font-size:14px;font-weight:600;color:var(--muted);
+  cursor:pointer;transition:all .25s}
+.tab-btn.active{background:linear-gradient(135deg,var(--orange),#FF8C00);color:#fff;
+  box-shadow:0 4px 20px rgba(255,92,0,.35)}
+
+/* FORM HEADER */
+.form-hd{margin-bottom:24px;animation:fadeUp .5s .1s ease both}
+.form-hd h2{font-family:'Clash Display',sans-serif;font-size:26px;font-weight:700;letter-spacing:-.02em;margin-bottom:5px}
+.form-hd p{font-size:13px;color:var(--muted)}
+
+/* ROLE SELECTOR */
+.role-sel{display:flex;gap:10px;margin-bottom:22px;animation:fadeUp .5s .15s ease both}
+.role-btn{flex:1;padding:11px 8px;border-radius:12px;border:1.5px solid var(--border);background:transparent;
+  cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:all .2s;font-family:'Cabinet Grotesk',sans-serif}
+.role-ico{font-size:20px}
+.role-nm{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);transition:color .2s}
+.role-btn.rs{border-color:var(--cyan);background:rgba(0,229,255,.07);box-shadow:0 0 18px rgba(0,229,255,.12)}
+.role-btn.rs .role-nm{color:var(--cyan)}
+.role-btn.ro{border-color:var(--orange);background:rgba(255,92,0,.07);box-shadow:0 0 18px rgba(255,92,0,.12)}
+.role-btn.ro .role-nm{color:var(--orange)}
+.role-btn.ra{border-color:var(--pink);background:rgba(255,45,120,.07);box-shadow:0 0 18px rgba(255,45,120,.12)}
+.role-btn.ra .role-nm{color:var(--pink)}
+.role-btn:hover:not(.rs):not(.ro):not(.ra){border-color:rgba(255,255,255,.2)}
+
+/* FIELD */
+.f-form{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.iw{position:relative}
+.iw svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.35;pointer-events:none;transition:opacity .2s}
+.iw:focus-within svg{opacity:.75}
+.iw input,.iw select,.iw textarea{
+  width:100%;padding:12px 14px 12px 40px;background:var(--surface);border:1.5px solid var(--border);
+  border-radius:11px;font-family:'Cabinet Grotesk',sans-serif;font-size:14px;color:var(--text);outline:none;
+  transition:border-color .2s,box-shadow .2s;resize:none}
+.iw input::placeholder,.iw textarea::placeholder{color:rgba(240,238,248,.22)}
+.iw input:focus,.iw select:focus,.iw textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,92,0,.1)}
+.iw select{appearance:none;cursor:pointer}
+.iw select option{background:var(--ink2)}
+.forgot{text-align:right;font-size:12px;color:var(--cyan);cursor:pointer;margin-top:-6px;transition:opacity .2s}
+.forgot:hover{opacity:.7}
+.name-row{display:flex;gap:12px}
+.name-row .field{flex:1}
+
+.btn-cta{
+  width:100%;padding:14px;border:none;border-radius:13px;
+  background:linear-gradient(135deg,var(--orange) 0%,#FF8C00 50%,var(--yellow) 100%);
+  font-family:'Clash Display',sans-serif;font-size:15px;font-weight:600;color:#0A0A0F;
+  cursor:pointer;letter-spacing:.02em;position:relative;overflow:hidden;
+  transition:transform .15s,box-shadow .15s;box-shadow:0 8px 32px rgba(255,92,0,.35);margin-top:6px}
+.btn-cta::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.2),transparent);
+  opacity:0;transition:opacity .2s}
+.btn-cta:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(255,92,0,.45)}
+.btn-cta:hover::before{opacity:1}
+.btn-cta:active{transform:translateY(0)}
+
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:2px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.socials{display:flex;gap:10px}
+.social-btn{flex:1;padding:10px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface);
+  color:var(--text);font-family:'Cabinet Grotesk',sans-serif;font-size:12px;font-weight:500;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s}
+.social-btn:hover{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05)}
+
+.bottom-link{text-align:center;font-size:13px;color:var(--muted);margin-top:6px}
+.bottom-link a{color:var(--cyan);cursor:pointer;font-weight:600}
+.bottom-link a:hover{text-decoration:underline}
+
+/* SIGNUP HIDDEN */
+#signup-panel{display:none}
+
+/* ══════════════════════════════════════════════════
+   TRANSITION OVERLAY
+══════════════════════════════════════════════════ */
+#transition-overlay{
+  position:fixed;inset:0;z-index:500;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--ink);opacity:0;transition:opacity .4s ease;
+}
+#transition-overlay.show{opacity:1;pointer-events:all}
+.tl-content{display:flex;flex-direction:column;align-items:center;gap:16px;opacity:0;transform:scale(.9);transition:all .3s .15s}
+#transition-overlay.show .tl-content{opacity:1;transform:scale(1)}
+.tl-logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--orange),var(--yellow));
+  display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 12px 40px rgba(255,92,0,.5);
+  animation:logoPulse 1s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.tl-text{font-family:'Clash Display',sans-serif;font-size:18px;font-weight:700;color:var(--text)}
+.tl-sub{font-size:13px;color:var(--muted)}
+.tl-bar{width:200px;height:3px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.tl-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--yellow));border-radius:2px;
+  width:0%;transition:width 1.2s ease}
+
+/* ══════════════════════════════════════════════════
+   DASHBOARD SCREEN
+══════════════════════════════════════════════════ */
+#screen-dashboard{flex-direction:column}
+
+/* TOP BAR */
+.topbar{
+  height:54px;flex-shrink:0;
+  background:rgba(10,10,15,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:16px;
+  position:relative;z-index:20;
+}
+.tb-logo{display:flex;align-items:center;gap:10px;font-family:'Clash Display',sans-serif;font-weight:700;font-size:18px}
+.tb-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--orange),var(--yellow));
+  display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 4px 14px rgba(255,92,0,.35)}
+.tb-logo span{color:var(--orange)}
+.tb-right{display:flex;align-items:center;gap:12px}
+.tb-role-badge{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:100px;
+  font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--border)}
+.tb-role-badge.student{background:rgba(0,229,255,.08);border-color:rgba(0,229,255,.2);color:var(--cyan)}
+.tb-role-badge.admin{background:rgba(255,45,120,.08);border-color:rgba(255,45,120,.2);color:var(--pink)}
+.tb-user{font-size:13px;font-weight:600;color:var(--text)}
+.tb-logout{padding:6px 14px;border-radius:8px;border:1.5px solid var(--border);background:transparent;
+  font-family:'Cabinet Grotesk',sans-serif;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s}
+.tb-logout:hover{border-color:var(--pink);color:var(--pink)}
+.tb-view-toggle{display:flex;gap:6px}
+.tb-vbtn{padding:5px 14px;border-radius:100px;border:1.5px solid var(--border);background:transparent;
+  font-family:'Cabinet Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);cursor:pointer;transition:all .2s}
+.tb-vbtn.vs{border-color:var(--cyan);background:rgba(0,229,255,.1);color:var(--cyan)}
+.tb-vbtn.va{border-color:var(--pink);background:rgba(255,45,120,.1);color:var(--pink)}
+
+/* MAIN APP LAYOUT */
+.app-body{flex:1;display:flex;overflow:hidden;position:relative;z-index:10}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);flex-shrink:0;background:var(--ink2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;padding:16px 10px;gap:2px}
+.sidebar::-webkit-scrollbar{width:0}
+.ns-label{font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(240,238,248,.18);padding:12px 10px 5px;margin-top:4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer;
+  font-size:13px;font-weight:500;color:var(--muted);transition:all .18s;border:1px solid transparent}
+.nav-item:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.nav-item.active{background:rgba(255,92,0,.1);color:var(--orange);border-color:rgba(255,92,0,.2)}
+.admin-sidebar .nav-item.active{background:rgba(255,45,120,.1);color:var(--pink);border-color:rgba(255,45,120,.2)}
+.nav-ico{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:9px;font-weight:700;padding:2px 6px;border-radius:100px;min-width:18px;text-align:center}
+.nb-o{background:var(--orange);color:#fff}
+.nb-g{background:var(--green);color:var(--ink)}
+.nb-c{background:var(--cyan);color:var(--ink)}
+.nb-p{background:var(--pink);color:#fff}
+.sb-footer{margin-top:auto;padding-top:14px;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;
+  background:var(--surface);cursor:pointer;transition:background .2s}
+.user-card:hover{background:var(--surface2)}
+.uc-av{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.uc-name{font-size:12px;font-weight:600;color:var(--text)}
+.uc-role{font-size:10px;color:var(--muted)}
+
+/* MAIN CONTENT */
+.main-content{flex:1;overflow-y:auto;background:var(--ink)}
+.main-content::-webkit-scrollbar{width:4px}
+.main-content::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.page-view{display:none;padding:26px 30px;min-height:100%;animation:fadeIn .3s ease}
+.page-view.active{display:block}
+
+/* ── REUSABLE COMPONENTS ── */
+.ph{margin-bottom:24px}
+.ph h1{font-family:'Clash Display',sans-serif;font-size:24px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+.ph p{font-size:13px;color:var(--muted)}
+.ph-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:24px}
+.sc{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:18px;
+  position:relative;overflow:hidden;transition:transform .2s;cursor:default}
+.sc:hover{transform:translateY(-3px)}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.sc.o::before{background:linear-gradient(90deg,var(--orange),var(--yellow))}
+.sc.c::before{background:linear-gradient(90deg,var(--cyan),var(--green))}
+.sc.p::before{background:linear-gradient(90deg,var(--pink),var(--violet))}
+.sc.g::before{background:linear-gradient(90deg,var(--green),var(--cyan))}
+.sc.v::before{background:linear-gradient(90deg,var(--violet),var(--pink))}
+.sc-ico{font-size:22px;margin-bottom:10px}
+.sc-num{font-family:'Clash Display',sans-serif;font-size:28px;font-weight:700;line-height:1}
+.sc-lbl{font-size:11px;color:var(--muted);margin-top:4px}
+.sc-delta{font-size:11px;font-weight:600;margin-top:7px}
+.up{color:var(--green)}.dn{color:var(--pink)}
+
+.sec-title{font-family:'Clash Display',sans-serif;font-size:16px;font-weight:600;margin-bottom:14px;
+  display:flex;align-items:center;gap:10px}
+.sec-acc{width:4px;height:17px;border-radius:2px;background:linear-gradient(180deg,var(--orange),var(--yellow));flex-shrink:0}
+.sec-acc.c{background:linear-gradient(180deg,var(--cyan),var(--green))}
+.sec-acc.p{background:linear-gradient(180deg,var(--pink),var(--violet))}
+.sec-acc.y{background:linear-gradient(180deg,var(--yellow),var(--orange))}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px}
+
+/* HACKATHON CARDS */
+.hacks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-bottom:28px}
+.hack-card{background:var(--surface);border:1px solid var(--border);border-radius:17px;overflow:hidden;
+  transition:transform .2s,border-color .2s,box-shadow .2s;cursor:pointer;position:relative}
+.hack-card:hover{transform:translateY(-4px);border-color:rgba(255,92,0,.3);box-shadow:0 16px 48px rgba(255,92,0,.08)}
+.hc-banner{height:100px;display:flex;align-items:center;justify-content:center;font-size:40px;position:relative;overflow:hidden}
+.hc-banner::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(22,22,31,.8))}
+.hc-body{padding:14px}
+.hc-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.hc-cat{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 9px;border-radius:100px}
+.cat-ai{background:rgba(139,92,246,.18);color:#c4b5fd}
+.cat-web{background:rgba(0,229,255,.14);color:var(--cyan)}
+.cat-iot{background:rgba(0,255,148,.13);color:var(--green)}
+.cat-sec{background:rgba(255,45,120,.13);color:var(--pink)}
+.cat-bc{background:rgba(255,208,0,.13);color:var(--yellow)}
+.cat-op{background:rgba(255,92,0,.13);color:var(--orange)}
+.hc-dl{font-size:10px;color:var(--muted)}
+.hc-title{font-family:'Clash Display',sans-serif;font-size:15px;font-weight:600;margin-bottom:5px;letter-spacing:-.01em}
+.hc-org{font-size:12px;color:var(--muted);margin-bottom:10px}
+.hc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+.hc-tag{font-size:10px;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--muted)}
+.hc-foot{display:flex;align-items:center;justify-content:space-between}
+.hc-prize{font-size:12px;font-weight:700;color:var(--yellow)}
+.live-chip{position:absolute;top:10px;right:10px;z-index:2;background:var(--green);color:var(--ink);
+  font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:100px;
+  display:flex;align-items:center;gap:3px}
+.live-chip::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--ink);animation:blink 1s infinite}
+.btn-reg{padding:7px 14px;border-radius:9px;border:none;background:linear-gradient(135deg,var(--orange),#FF8C00);
+  color:#fff;font-family:'Cabinet Grotesk',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;letter-spacing:.03em}
+.btn-reg:hover{transform:scale(1.05);box-shadow:0 4px 18px rgba(255,92,0,.4)}
+.btn-regd{background:linear-gradient(135deg,var(--green),#00B86B);color:var(--ink);cursor:default}
+.btn-closed{background:rgba(255,255,255,.07);color:var(--muted);cursor:default}
+
+/* FILTER BAR */
+.filter-bar{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:9px;background:var(--surface);border:1.5px solid var(--border);
+  border-radius:11px;padding:9px 13px;flex:1;min-width:200px;transition:border-color .2s}
+.search-box:focus-within{border-color:var(--orange)}
+.search-box input{background:transparent;border:none;outline:none;font-family:'Cabinet Grotesk',sans-serif;font-size:13px;color:var(--text);flex:1}
+.search-box input::placeholder{color:var(--muted)}
+.fc{padding:8px 14px;border-radius:9px;border:1.5px solid var(--border);background:var(--surface);
+  font-family:'Cabinet Grotesk',sans-serif;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .18s;white-space:nowrap}
+.fc.on{border-color:var(--orange);background:rgba(255,92,0,.1);color:var(--orange)}
+.fc:hover:not(.on){color:var(--text);border-color:rgba(255,255,255,.15)}
+
+/* ACHIEVEMENTS */
+.ach-list{display:flex;flex-direction:column;gap:9px}
+.ach-item{display:flex;align-items:center;gap:13px;padding:11px 15px;background:var(--surface2);
+  border-radius:11px;border:1px solid var(--border);transition:border-color .2s}
+.ach-item:hover{border-color:rgba(255,255,255,.14)}
+.ach-ico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ach-info{flex:1}
+.ach-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.ach-sub{font-size:11px;color:var(--muted)}
+.badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:100px;white-space:nowrap}
+.b-v{background:rgba(0,255,148,.13);color:var(--green);border:1px solid rgba(0,255,148,.22)}
+.b-p{background:rgba(255,208,0,.13);color:var(--yellow);border:1px solid rgba(255,208,0,.22)}
+.b-r{background:rgba(255,45,120,.13);color:var(--pink);border:1px solid rgba(255,45,120,.2)}
+
+/* TEAM CARDS */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:24px}
+.tc{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:16px;
+  transition:all .2s;cursor:pointer}
+.tc:hover{border-color:rgba(0,229,255,.3);transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,229,255,.07)}
+.tc-av{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+.tc-name{font-family:'Clash Display',sans-serif;font-size:14px;font-weight:600;margin-bottom:3px}
+.tc-role{font-size:11px;color:var(--muted);margin-bottom:9px}
+.tc-skills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px}
+.tc-sk{font-size:10px;padding:2px 7px;border-radius:5px;background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.14);color:var(--cyan)}
+.btn-conn{width:100%;padding:7px;border-radius:8px;border:1.5px solid rgba(0,229,255,.3);background:transparent;
+  color:var(--cyan);font-family:'Cabinet Grotesk',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-conn:hover{background:rgba(0,229,255,.08)}
+
+/* RESOURCES */
+.res-list{display:flex;flex-direction:column;gap:9px}
+.res-item{display:flex;align-items:center;gap:13px;padding:13px 15px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:11px;transition:all .2s;cursor:pointer}
+.res-item:hover{border-color:rgba(255,208,0,.25);background:rgba(255,208,0,.02)}
+.res-ico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-size:17px;flex-shrink:0;background:rgba(255,208,0,.09)}
+.res-info{flex:1}
+.res-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.res-meta{font-size:11px;color:var(--muted)}
+.res-tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;background:rgba(255,208,0,.13);color:var(--yellow)}
+
+/* HOF CARDS */
+.hof-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:24px}
+.hof-card{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:16px;
+  transition:all .2s;cursor:pointer;position:relative;overflow:hidden}
+.hof-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--yellow),var(--orange))}
+.hof-card:hover{transform:translateY(-3px);border-color:rgba(255,208,0,.28);box-shadow:0 12px 30px rgba(255,208,0,.07)}
+.hof-trophy{font-size:26px;margin-bottom:9px}
+.hof-title{font-family:'Clash Display',sans-serif;font-size:14px;font-weight:600;margin-bottom:4px}
+.hof-team{font-size:12px;color:var(--muted);margin-bottom:9px}
+.hof-tags{display:flex;gap:5px;flex-wrap:wrap}
+.hof-tag{font-size:10px;padding:2px 7px;border-radius:5px;background:rgba(255,208,0,.09);color:var(--yellow)}
+.hof-link{display:inline-flex;align-items:center;gap:5px;margin-top:11px;font-size:11px;color:var(--cyan);font-weight:600}
+
+/* NOTIFICATIONS */
+.notif-list{display:flex;flex-direction:column;gap:8px}
+.notif{display:flex;gap:11px;padding:11px 13px;background:var(--surface2);border-radius:11px;border-left:3px solid transparent}
+.notif.n-o{border-left-color:var(--orange)}
+.notif.n-c{border-left-color:var(--cyan)}
+.notif.n-g{border-left-color:var(--green)}
+.notif.n-p{border-left-color:var(--pink)}
+.notif-ico{font-size:17px;flex-shrink:0;margin-top:1px}
+.notif-txt{font-size:12px;line-height:1.5}
+.notif-time{font-size:10px;color:var(--muted);margin-top:3px}
+
+/* PROGRESS */
+.prog-bar{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin-top:6px}
+.prog-fill{height:100%;border-radius:3px}
+
+/* COUNTDOWN */
+.cd-card{background:linear-gradient(135deg,rgba(255,92,0,.1),rgba(255,208,0,.05));border:1px solid rgba(255,92,0,.22);
+  border-radius:15px;padding:16px;margin-bottom:24px;display:flex;align-items:center;gap:14px}
+.cd-timer{margin-left:auto;display:flex;gap:10px}
+.cd-u{text-align:center}
+.cd-n{font-family:'Clash Display',sans-serif;font-size:22px;font-weight:700;color:var(--orange);line-height:1}
+.cd-l{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+
+/* AUDIT */
+.audit-list{display:flex;flex-direction:column;gap:9px}
+.ai-item{display:flex;align-items:center;gap:13px;padding:13px 15px;background:var(--surface2);
+  border:1px solid var(--border);border-radius:11px}
+.ai-av{width:38px;height:38px;border-radius:9px;background:rgba(255,45,120,.1);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ai-info{flex:1}
+.ai-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.ai-sub{font-size:11px;color:var(--muted)}
+.ai-acts{display:flex;gap:7px}
+.btn-app{padding:6px 12px;border-radius:7px;border:1px solid rgba(0,255,148,.22);background:rgba(0,255,148,.1);
+  color:var(--green);font-family:'Cabinet Grotesk',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-app:hover{background:rgba(0,255,148,.2)}
+.btn-rej{padding:6px 12px;border-radius:7px;border:1px solid rgba(255,45,120,.18);background:rgba(255,45,120,.08);
+  color:var(--pink);font-family:'Cabinet Grotesk',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-rej:hover{background:rgba(255,45,120,.18)}
+
+/* CHARTS */
+.bar-chart{display:flex;align-items:flex-end;gap:9px;height:95px;margin-top:14px}
+.bar-g{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bar{width:100%;border-radius:5px 5px 0 0;min-width:22px}
+.bar-lbl{font-size:10px;color:var(--muted);text-align:center;white-space:nowrap}
+.pie-wrap{display:flex;align-items:center;gap:18px;margin-top:12px}
+.pie{width:78px;height:78px;border-radius:50%;flex-shrink:0}
+.pie-leg{display:flex;flex-direction:column;gap:6px}
+.pie-itm{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+.pie-dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+
+/* PROFILE */
+.profile-hd{background:linear-gradient(135deg,rgba(0,229,255,.06),rgba(0,255,148,.03));border:1px solid rgba(0,229,255,.14);
+  border-radius:16px;padding:22px;display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.p-av{width:68px;height:68px;border-radius:18px;display:flex;align-items:center;justify-content:center;
+  font-size:30px;background:rgba(0,229,255,.09);border:2px solid rgba(0,229,255,.18);flex-shrink:0}
+.p-name{font-family:'Clash Display',sans-serif;font-size:20px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+.p-sub{font-size:13px;color:var(--muted);margin-bottom:9px}
+.p-chips{display:flex;gap:7px;flex-wrap:wrap}
+.p-chip{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;
+  border-radius:100px;background:rgba(0,229,255,.09);border:1px solid rgba(0,229,255,.18);color:var(--cyan)}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:separate;border-spacing:0 5px}
+.data-table th{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:7px 13px;text-align:left}
+.data-table td{padding:11px 13px;background:var(--surface2);font-size:12px;color:var(--text)}
+.data-table tr td:first-child{border-radius:9px 0 0 9px}
+.data-table tr td:last-child{border-radius:0 9px 9px 0}
+.data-table tr:hover td{background:rgba(255,255,255,.04)}
+
+/* BUTTONS */
+.btn-primary{padding:9px 18px;border-radius:11px;border:none;background:linear-gradient(135deg,var(--orange),#FF8C00);
+  color:#fff;font-family:'Cabinet Grotesk',sans-serif;font-size:13px;font-weight:700;cursor:pointer;
+  transition:all .15s;letter-spacing:.02em}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(255,92,0,.3)}
+.btn-sec{padding:9px 18px;border-radius:11px;border:1.5px solid var(--border);background:transparent;
+  color:var(--muted);font-family:'Cabinet Grotesk',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-sec:hover{border-color:rgba(255,255,255,.2);color:var(--text)}
+.admin-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:100px;
+  background:rgba(255,45,120,.1);border:1px solid rgba(255,45,120,.22);color:var(--pink);font-size:11px;font-weight:700;letter-spacing:.07em}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);z-index:400;
+  display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:30px;
+  width:100%;max-width:460px;position:relative;animation:fadeIn .3s ease}
+.modal-x{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:7px;
+  background:var(--surface2);border:none;color:var(--muted);font-size:17px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .2s}
+.modal-x:hover{color:var(--text);background:rgba(255,255,255,.08)}
+.modal h2{font-family:'Clash Display',sans-serif;font-size:21px;font-weight:700;margin-bottom:5px}
+.modal p{font-size:13px;color:var(--muted);margin-bottom:22px}
+.modal-banner{height:75px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:18px}
+.m-chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+.m-chip{font-size:11px;padding:4px 11px;border-radius:7px;background:var(--surface2);border:1px solid var(--border);color:var(--muted)}
+.m-field{margin-bottom:14px}
+.m-field label{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.m-field input,.m-field select,.m-field textarea{
+  width:100%;padding:10px 13px;background:var(--surface2);border:1.5px solid var(--border);border-radius:9px;
+  font-family:'Cabinet Grotesk',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color .2s;resize:none}
+.m-field input:focus,.m-field select:focus,.m-field textarea:focus{border-color:var(--orange)}
+.m-field select option{background:var(--ink2)}
+.m-btns{display:flex;gap:9px;margin-top:6px}
+.m-btns .btn-primary{flex:1}
+
+/* ANIMATIONS */
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 4px 16px rgba(0,255,148,.28)}50%{box-shadow:0 4px 28px rgba(0,255,148,.52)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.28}}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- Shared background -->
+<div class="bg-fixed">
+  <div class="bg-orb orb1"></div><div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div><div class="bg-orb orb4"></div>
+</div>
+<div class="grid-bg"></div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 1: LOGIN
+══════════════════════════════════════════════ -->
+<div class="screen active" id="screen-login">
+
+  <!-- LEFT -->
+  <div class="login-left">
+    <div class="logo">
+      <div class="logo-mark">⚡</div>
+      <div class="logo-text">Hack<span>Bridge</span></div>
+    </div>
+    <div class="hero">
+      <h1>Bridge the Gap<br><span class="g1">Between Ambition</span><span class="g2">&amp; Authentication.</span></h1>
+      <p>One verified platform for all your hackathons, workshops &amp; technical achievements. No more WhatsApp chaos — just real, admin-approved portfolios.</p>
+      <div class="pills">
+        <div class="pill"><div class="pill-dot" style="background:var(--cyan)"></div>Verified Certificates</div>
+        <div class="pill"><div class="pill-dot" style="background:var(--orange)"></div>Smart Recommendations</div>
+        <div class="pill"><div class="pill-dot" style="background:var(--green)"></div>4-Year Portfolio</div>
+        <div class="pill"><div class="pill-dot" style="background:var(--pink)"></div>Team Formation Hub</div>
+        <div class="pill"><div class="pill-dot" style="background:var(--yellow)"></div>Auto Nodemailer Alerts</div>
+      </div>
+      <div class="stats-row">
+        <div><div class="stat-num">3</div><div class="stat-lbl">User Roles</div></div>
+        <div><div class="stat-num">∞</div><div class="stat-lbl">Events Tracked</div></div>
+        <div><div class="stat-num">100%</div><div class="stat-lbl">Verified Data</div></div>
+      </div>
+    </div>
+    <svg style="position:absolute;bottom:36px;right:36px;opacity:.1" width="110" height="110" viewBox="0 0 110 110">
+      <g fill="none"><circle cx="10" cy="10" r="2" fill="#FF5C00"/><circle cx="40" cy="10" r="2" fill="#FF5C00"/><circle cx="70" cy="10" r="2" fill="#FF5C00"/><circle cx="100" cy="10" r="2" fill="#FF5C00"/><circle cx="10" cy="40" r="2" fill="#00E5FF"/><circle cx="40" cy="40" r="2" fill="#00E5FF"/><circle cx="70" cy="40" r="2" fill="#00E5FF"/><circle cx="100" cy="40" r="2" fill="#00E5FF"/><circle cx="10" cy="70" r="2" fill="#00FF94"/><circle cx="40" cy="70" r="2" fill="#00FF94"/><circle cx="70" cy="70" r="2" fill="#00FF94"/><circle cx="100" cy="70" r="2" fill="#00FF94"/><circle cx="10" cy="100" r="2" fill="#FFD000"/><circle cx="40" cy="100" r="2" fill="#FFD000"/><circle cx="70" cy="100" r="2" fill="#FFD000"/><circle cx="100" cy="100" r="2" fill="#FFD000"/></g>
+    </svg>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="login-right">
+    <!--<div class="live-badge">Live</div>-->
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tl" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="tab-btn" id="ts" onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- LOGIN PANEL -->
+    <div id="login-panel">
+      <div class="form-hd"><h2>Welcome back 👋</h2><p>Sign in to your HackBridge account</p></div>
+      <div class="role-sel">
+        <button class="role-btn rs" id="rl-s" onclick="pickRole('student')"><span class="role-ico">🎓</span><span class="role-nm">Student</span></button>
+        <button class="role-btn" id="rl-o" onclick="pickRole('organizer')"><span class="role-ico">🗂️</span><span class="role-nm">Organizer</span></button>
+        <button class="role-btn" id="rl-a" onclick="pickRole('admin')"><span class="role-ico">🛡️</span><span class="role-nm">Admin</span></button>
+      </div>
+      <div class="f-form">
+        <div class="field"><label>College Email</label>
+          <div class="iw"><input type="email" id="login-email" placeholder="you@cvr.ac.in"/>
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg></div></div>
+        <div class="field"><label>Password</label>
+          <div class="iw"><input type="password" id="login-pw" placeholder="••••••••"/>
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div></div>
+        <div class="forgot">Forgot password?</div>
+        <button class="btn-cta" id="login-btn" onclick="doLogin()">Sign In to HackBridge →</button>
+        <div class="divider">or continue with</div>
+        <div class="socials">
+          <button class="social-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+            Google
+          </button>
+          <button class="social-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+            GitHub
+          </button>
+        </div>
+        <div class="bottom-link">Don't have an account? <a onclick="switchAuthTab('signup')">Create one free</a></div>
+      </div>
+    </div>
+
+    <!-- SIGNUP PANEL -->
+    <div id="signup-panel">
+      <div class="form-hd"><h2>Join HackBridge 🚀</h2><p>Create your verified technical portfolio</p></div>
+      <div class="role-sel">
+        <button class="role-btn rs" id="sr-s" onclick="pickSignupRole('student')"><span class="role-ico">🎓</span><span class="role-nm">Student</span></button>
+        <button class="role-btn" id="sr-o" onclick="pickSignupRole('organizer')"><span class="role-ico">🗂️</span><span class="role-nm">Organizer</span></button>
+      </div>
+      <div class="f-form">
+        <div class="name-row">
+          <div class="field"><label>First Name</label><div class="iw"><input type="text" placeholder="Balaji"/><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div>
+          <div class="field"><label>Last Name</label><div class="iw"><input type="text" placeholder="Dara"/><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></div></div>
+        </div>
+        <div class="field"><label>Roll Number</label><div class="iw"><input type="text" placeholder="24B81A1210"/><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M8 10h8M8 14h5"/></svg></div></div>
+        <div class="field"><label>College Email</label><div class="iw"><input type="email" placeholder="24b81a1210@cvr.ac.in"/><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg></div></div>
+        <div class="field"><label>Department</label>
+          <div class="iw"><select><option value="">Select department</option><option>Information Technology</option><option>Computer Science &amp; Engineering</option><option>Electronics &amp; Communication</option><option>Electrical &amp; Electronics</option><option>Mechanical Engineering</option><option>Civil Engineering</option></select>
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div></div>
+        <div class="field"><label>Password</label><div class="iw"><input type="password" placeholder="Min. 8 characters"/><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div></div>
+        <button class="btn-cta" onclick="doSignup()">Create My Account →</button>
+        <div class="bottom-link">Already have an account? <a onclick="switchAuthTab('login')">Sign in</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TRANSITION OVERLAY
+══════════════════════════════════════════════ -->
+<div id="transition-overlay">
+  <div class="tl-content">
+    <div class="tl-logo">⚡</div>
+    <div class="tl-text" id="tl-msg">Signing in…</div>
+    <div class="tl-sub" id="tl-sub">Verifying credentials</div>
+    <div class="tl-bar"><div class="tl-fill" id="tl-fill"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SCREEN 2: DASHBOARD
+══════════════════════════════════════════════ -->
+<div class="screen" id="screen-dashboard">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tb-logo"><div class="tb-mark">⚡</div>Hack<span>Bridge</span></div>
+    <div class="tb-right">
+      <div class="tb-view-toggle">
+        <button class="tb-vbtn vs" id="vb-s" onclick="switchView('student')">🎓 Student</button>
+        <button class="tb-vbtn" id="vb-a" onclick="switchView('admin')">🛡️ Admin</button>
+      </div>
+      <div class="tb-role-badge student" id="tb-badge">🎓 Student</div>
+      <div class="tb-user" id="tb-username">Balaji Dara</div>
+      <button class="tb-logout" onclick="doLogout()">Log out</button>
+    </div>
+  </div>
+
+  <!-- APP BODY -->
+  <div class="app-body">
+
+    <!-- STUDENT SIDEBAR -->
+    <div class="sidebar" id="sb-student">
+      <div class="ns-label">Main</div>
+      <div class="nav-item active" onclick="showPage('p-home',this,'s')"><span class="nav-ico">🏠</span>Dashboard</div>
+      <div class="nav-item" onclick="showPage('p-hacks',this,'s')"><span class="nav-ico">⚡</span>Hackathons<span class="nav-badge nb-o">12</span></div>
+      <div class="nav-item" onclick="showPage('p-portfolio',this,'s')"><span class="nav-ico">🏆</span>My Portfolio</div>
+      <div class="nav-item" onclick="showPage('p-regs',this,'s')"><span class="nav-ico">📋</span>Registered<span class="nav-badge nb-g">3</span></div>
+      <div class="ns-label">Community</div>
+      <div class="nav-item" onclick="showPage('p-teams',this,'s')"><span class="nav-ico">👥</span>Team Finder<span class="nav-badge nb-c">8</span></div>
+      <div class="nav-item" onclick="showPage('p-hof',this,'s')"><span class="nav-ico">🌟</span>Hall of Fame</div>
+      <div class="nav-item" onclick="showPage('p-resources',this,'s')"><span class="nav-ico">📚</span>Resources</div>
+      <div class="ns-label">Account</div>
+      <div class="nav-item" onclick="showPage('p-notifs',this,'s')"><span class="nav-ico">🔔</span>Notifications<span class="nav-badge nb-o">5</span></div>
+      <div class="nav-item" onclick="showPage('p-profile',this,'s')"><span class="nav-ico">👤</span>Profile</div>
+      <div class="sb-footer">
+        <div class="user-card"><div class="uc-av" style="background:rgba(0,229,255,.12)">🎓</div>
+          <div><div class="uc-name" id="sb-name">Balaji Dara</div><div class="uc-role">IT · 24B81A1210</div></div></div>
+      </div>
+    </div>
+
+    <!-- ADMIN SIDEBAR -->
+    <div class="sidebar admin-sidebar" id="sb-admin" style="display:none">
+      <div class="ns-label">Overview</div>
+      <div class="nav-item active" onclick="showPage('a-home',this,'a')"><span class="nav-ico">📊</span>Dashboard</div>
+      <div class="nav-item" onclick="showPage('a-audit',this,'a')"><span class="nav-ico">🔍</span>Audit Queue<span class="nav-badge nb-p">7</span></div>
+      <div class="nav-item" onclick="showPage('a-events',this,'a')"><span class="nav-ico">⚡</span>Manage Events</div>
+      <div class="nav-item" onclick="showPage('a-students',this,'a')"><span class="nav-ico">🎓</span>All Students</div>
+      <div class="ns-label">Analytics</div>
+      <div class="nav-item" onclick="showPage('a-analytics',this,'a')"><span class="nav-ico">📈</span>Skill Analytics</div>
+      <div class="nav-item" onclick="showPage('a-hof',this,'a')"><span class="nav-ico">🌟</span>Hall of Fame</div>
+      <div class="nav-item" onclick="showPage('a-github',this,'a')"><span class="nav-ico">⬡</span>GitHub Requests<span class="nav-badge nb-c">4</span></div>
+      <div class="ns-label">System</div>
+      <div class="nav-item" onclick="showPage('a-reviews',this,'a')"><span class="nav-ico">⭐</span>Review Analysis</div>
+      <div class="nav-item" onclick="showPage('a-alerts',this,'a')"><span class="nav-ico">📣</span>Send Alerts</div>
+      <div class="sb-footer">
+        <div class="user-card"><div class="uc-av" style="background:rgba(255,45,120,.12)">🛡️</div>
+          <div><div class="uc-name">Dr. B.B. Jayasingh</div><div class="uc-role" style="color:var(--pink);font-size:9px;font-weight:700">ADMIN · IT DEPT</div></div></div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+
+      <!-- ══ STUDENT PAGES ══ -->
+
+      <!-- S: DASHBOARD -->
+      <div class="page-view active" id="p-home">
+        <div class="ph"><div class="ph-row"><div><h1>Good morning, Balaji 👋</h1><p>2 upcoming deadlines this week</p></div><button class="btn-primary" onclick="openM('m-reg')">+ Register for Event</button></div></div>
+        <div class="cd-card"><div style="font-size:26px">⏰</div><div><div style="font-family:'Clash Display',sans-serif;font-size:14px;font-weight:600;margin-bottom:3px">Smart India Hackathon — Certificate Deadline</div><div style="font-size:12px;color:var(--muted)">Upload certificate before deadline or attendance marked Incomplete</div></div>
+          <div class="cd-timer"><div class="cd-u"><div class="cd-n">02</div><div class="cd-l">Days</div></div><div class="cd-u"><div class="cd-n">14</div><div class="cd-l">Hrs</div></div><div class="cd-u"><div class="cd-n">37</div><div class="cd-l">Mins</div></div></div></div>
+        <div class="stats-grid">
+          <div class="sc o"><div class="sc-ico">⚡</div><div class="sc-num">12</div><div class="sc-lbl">Events Registered</div><div class="sc-delta up">↑ 3 this semester</div></div>
+          <div class="sc g"><div class="sc-ico">✅</div><div class="sc-num">8</div><div class="sc-lbl">Verified Certs</div><div class="sc-delta up">↑ 2 this month</div></div>
+          <div class="sc c"><div class="sc-ico">🏅</div><div class="sc-num">3</div><div class="sc-lbl">Hackathon Wins</div><div class="sc-delta up">Top 5% in IT dept</div></div>
+          <div class="sc v"><div class="sc-ico">🤝</div><div class="sc-num">2</div><div class="sc-lbl">Teams Joined</div><div class="sc-delta">Active projects</div></div>
+        </div>
+        <div class="two-col">
+          <div>
+            <div class="sec-title"><div class="sec-acc"></div>Recommended for You</div>
+            <div style="display:flex;flex-direction:column;gap:9px">
+              <div class="hack-card" onclick="openM('m-hack')"><div class="hc-banner" style="background:linear-gradient(135deg,#1a0533,#2d1b69)">🤖</div><div class="hc-body"><div class="hc-meta"><span class="hc-cat cat-ai">AI/ML</span><span class="hc-dl">⏱ 5 days left</span></div><div class="hc-title">TechSpark AI Challenge 2025</div><div class="hc-org">IIT Hyderabad · Online</div><div class="hc-foot"><span class="hc-prize">₹50,000</span><button class="btn-reg" onclick="event.stopPropagation();regHack(this)">Register</button></div></div></div>
+              <div class="hack-card" onclick="openM('m-hack')"><div class="hc-banner" style="background:linear-gradient(135deg,#001a33,#003366)">🌐</div><div class="hc-body"><div class="hc-meta"><span class="hc-cat cat-web">Web Dev</span><span class="hc-dl">⏱ 12 days left</span></div><div class="hc-title">BuildFast Hackathon</div><div class="hc-org">DevCircle · Hyderabad</div><div class="hc-foot"><span class="hc-prize">₹25,000</span><button class="btn-reg" onclick="event.stopPropagation();regHack(this)">Register</button></div></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="sec-title"><div class="sec-acc c"></div>Notifications</div>
+            <div class="notif-list">
+              <div class="notif n-g"><div class="notif-ico">✅</div><div><div class="notif-txt">Certificate for <strong>HackCVR 2025</strong> verified by Admin</div><div class="notif-time">2 hours ago</div></div></div>
+              <div class="notif n-o"><div class="notif-ico">⚠️</div><div><div class="notif-txt">Certificate deadline for <strong>SIH 2025</strong> in 2 days</div><div class="notif-time">5 hours ago</div></div></div>
+              <div class="notif n-c"><div class="notif-ico">👥</div><div><div class="notif-txt"><strong>Eshwar M.</strong> wants to join your team</div><div class="notif-time">Yesterday</div></div></div>
+              <div class="notif n-p"><div class="notif-ico">🎉</div><div><div class="notif-txt">New event matching your skills: <strong>IoT Cup</strong></div><div class="notif-time">2 days ago</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="sec-title"><div class="sec-acc g"></div>Portfolio Progress — Year 1</div>
+        <div class="panel" style="margin-bottom:24px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div><div style="font-family:'Clash Display',sans-serif;font-size:17px;font-weight:700">8 of 12 targets completed</div><div style="font-size:12px;color:var(--muted)">Keep uploading certificates to grow your portfolio</div></div>
+            <div style="font-family:'Clash Display',sans-serif;font-size:26px;font-weight:700;color:var(--cyan)">67%</div>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:67%;background:linear-gradient(90deg,var(--cyan),var(--green))"></div></div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px">
+            <div style="background:var(--surface2);border-radius:9px;padding:11px;text-align:center"><div style="font-size:18px;font-weight:700;color:var(--green)">8</div><div style="font-size:10px;color:var(--muted)">Verified</div></div>
+            <div style="background:var(--surface2);border-radius:9px;padding:11px;text-align:center"><div style="font-size:18px;font-weight:700;color:var(--yellow)">2</div><div style="font-size:10px;color:var(--muted)">Pending</div></div>
+            <div style="background:var(--surface2);border-radius:9px;padding:11px;text-align:center"><div style="font-size:18px;font-weight:700;color:var(--pink)">2</div><div style="font-size:10px;color:var(--muted)">Rejected</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- S: HACKATHONS -->
+      <div class="page-view" id="p-hacks">
+        <div class="ph"><div class="ph-row"><div><h1>Discover Hackathons ⚡</h1><p>Find events matching your skills &amp; interests</p></div></div></div>
+        <div class="filter-bar">
+          <div class="search-box"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input placeholder="Search hackathons, skills…"/></div>
+          <div class="fc on">All</div><div class="fc" onclick="toggleFC(this)">AI/ML</div><div class="fc" onclick="toggleFC(this)">Web Dev</div><div class="fc" onclick="toggleFC(this)">IoT</div><div class="fc" onclick="toggleFC(this)">Security</div><div class="fc" onclick="toggleFC(this)">Open</div>
+        </div>
+        <div class="hacks-grid">
+          <div class="hack-card" onclick="openM('m-hack')"><div class="live-chip">Live</div><div class="hc-banner" style="background:linear-gradient(135deg,#1a0533,#2d1b69)">🤖</div><div class="hc-body"><div class="hc-meta"><span class="hc-cat cat-ai">AI/ML</span><span class="hc-dl">⏱ 5 days</span></div><div class="hc-title">TechSpark AI Challenge 2025</div><div class="hc-org">IIT Hyderabad · Online+Offline</div><div class="hc-tags"><span class="hc-tag">Python</span><span class="hc-tag">TensorFlow</span><span class="hc-tag">NLP</span></div><div class="hc-foot"><span class="hc-prize">₹50,000</span><button class="btn-reg" onclick="event.stopPropagation();regHack(this)">Register</button></div></div></div>
+          <div class="hack-card" onclick="openM('m-hack')"><div class="hc-banner" style="background:linear-gradient(135deg,#001a33,#003366)">🌐</div><div class="hc-body"><div class="hc-meta"><span class="hc-cat cat-web">Web Dev</span><span class="hc-dl">⏱ 12 days</span></div><div class="hc-title">BuildFast Hackathon</div><div class="hc-org">DevCircle · Hyderabad</div><div class="hc-tags"><span class="hc-tag">React</span><span class="hc-tag">Node.js</span><span class="hc-tag">MongoDB</span></div><div class="hc-foot"><span class="hc-prize">₹25,000</span><button class="btn-reg" onclick="event.stopPropagation();regHack(this)">Register</button></div></div></div>
+          <div class="hack-card" onclick="openM('m-hack')"><div class="hc-banner" style="background:linear-gradient(135deg,#001a10,#003320)">📡</div><div class="hc-body"><div class="hc-meta"><span class="hc-cat cat-iot">IoT</span><span class="hc-dl">⏱ 18 days</span></div><div class="hc-title">IoT Innovators Cup</div><div class="hc-org">Smart Bharat · Online</div><div class="hc-tags"><span class="hc-tag">Arduino</span><span class="hc-tag">Raspberry Pi</span></div><div class="hc-foot"><span class="hc-prize">₹30,000</span><button class="btn-reg" onclick="event.stopPropagation();regHack(this)">Register</button></div></div></div>
+          <div class="hack-card" onclick="openM('m-hack')"><div class="hc-banner" style="background:linear-gradient(135deg,#1a0015,#33002a)">🔐</div><div class="hc-body"><div class="hc-meta"><span class="hc-cat cat-sec">Security</span><span class="hc-dl">⏱ 3 days</span></div><div class="hc-title">CyberShield CTF 2025</div><div class="hc-org">CERT-In · National</div><div class="hc-tags"><span class="hc-tag">CTF</span><span class="hc-tag">Cryptography</span></div><div class="hc-foot"><span class="hc-prize">₹1,00,000</span><button class="btn-reg" onclick="event.stopPropagation();regHack(this)">Register</button></div></div></div>
+          <div class="hack-card" onclick="openM('m-hack')"><div class="hc-banner" style="background:linear-gradient(135deg,#1a1500,#332b00)">⛓️</div><div class="hc-body"><div class="hc-meta"><span class="hc-cat cat-bc">Blockchain</span><span class="hc-dl">⏱ 25 days</span></div><div class="hc-title">Web3 Builders Hackathon</div><div class="hc-org">Polygon Labs · Online</div><div class="hc-tags"><span class="hc-tag">Solidity</span><span class="hc-tag">Ethereum</span></div><div class="hc-foot"><span class="hc-prize">$5,000</span><button class="btn-reg" onclick="event.stopPropagation();regHack(this)">Register</button></div></div></div>
+          <div class="hack-card"><div class="hc-banner" style="background:linear-gradient(135deg,#0a0020,#150040)">🚀</div><div class="hc-body"><div class="hc-meta"><span class="hc-cat cat-op">Open</span><span class="hc-dl">Closed</span></div><div class="hc-title">Smart India Hackathon '25</div><div class="hc-org">Govt of India · National</div><div class="hc-tags"><span class="hc-tag">Any Stack</span><span class="hc-tag">Social Impact</span></div><div class="hc-foot"><span class="hc-prize">₹1,00,000</span><button class="btn-reg btn-regd">✓ Registered</button></div></div></div>
+        </div>
+      </div>
+
+      <!-- S: PORTFOLIO -->
+      <div class="page-view" id="p-portfolio">
+        <div class="ph"><div class="ph-row"><div><h1>My Portfolio 🏆</h1><p>Your verified 4-year technical record</p></div><button class="btn-primary" onclick="openM('m-upload')">+ Upload Certificate</button></div></div>
+        <div class="profile-hd"><div class="p-av">🎓</div><div><div class="p-name">Balaji Dara</div><div class="p-sub">24B81A1210 · B.Tech IT · CVR College of Engineering</div><div class="p-chips"><span class="p-chip">Python</span><span class="p-chip">React</span><span class="p-chip">Node.js</span><span class="p-chip">AI/ML</span></div></div></div>
+        <div class="stats-grid">
+          <div class="sc g"><div class="sc-ico">✅</div><div class="sc-num">8</div><div class="sc-lbl">Verified Achievements</div></div>
+          <div class="sc o"><div class="sc-ico">🥇</div><div class="sc-num">3</div><div class="sc-lbl">Hackathon Wins</div></div>
+          <div class="sc c"><div class="sc-ico">📜</div><div class="sc-num">12</div><div class="sc-lbl">Total Certificates</div></div>
+          <div class="sc v"><div class="sc-ico">⭐</div><div class="sc-num">4.8</div><div class="sc-lbl">Avg Event Rating</div></div>
+        </div>
+        <div class="sec-title"><div class="sec-acc"></div>Achievements</div>
+        <div class="ach-list">
+          <div class="ach-item"><div class="ach-ico" style="background:rgba(255,208,0,.1)">🥇</div><div class="ach-info"><div class="ach-title">Smart India Hackathon 2025 — 1st Place</div><div class="ach-sub">Team HackBridge · Rural Healthcare AI · March 2025</div></div><span class="badge b-v">✓ Verified</span></div>
+          <div class="ach-item"><div class="ach-ico" style="background:rgba(0,229,255,.1)">🏅</div><div class="ach-info"><div class="ach-title">TechSpark AI Challenge — Runner Up</div><div class="ach-sub">Solo · AI Image Processing · Jan 2025</div></div><span class="badge b-v">✓ Verified</span></div>
+          <div class="ach-item"><div class="ach-ico" style="background:rgba(0,255,148,.1)">📜</div><div class="ach-info"><div class="ach-title">AWS Cloud Practitioner Certification</div><div class="ach-sub">Amazon Web Services · Dec 2024</div></div><span class="badge b-v">✓ Verified</span></div>
+          <div class="ach-item"><div class="ach-ico" style="background:rgba(255,208,0,.1)">⏳</div><div class="ach-info"><div class="ach-title">HackCVR 2025 — Participation</div><div class="ach-sub">Uploaded 2 days ago · Awaiting Admin review</div></div><span class="badge b-p">⏳ Pending</span></div>
+          <div class="ach-item"><div class="ach-ico" style="background:rgba(255,45,120,.1)">❌</div><div class="ach-info"><div class="ach-title">Devpost Hackathon — Certificate</div><div class="ach-sub">Rejected: Certificate appears edited · Resubmit original</div></div><span class="badge b-r">✗ Rejected</span></div>
+        </div>
+      </div>
+
+      <!-- S: REGISTERED -->
+      <div class="page-view" id="p-regs">
+        <div class="ph"><h1>My Registrations 📋</h1><p>Events you've signed up for</p></div>
+        <table class="data-table">
+          <thead><tr><th>Event</th><th>Category</th><th>Date</th><th>Status</th><th>Certificate</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Smart India Hackathon '25</strong><br><span style="color:var(--muted);font-size:10px">Govt of India</span></td><td><span class="hc-cat cat-op" style="display:inline-block">Open</span></td><td>Feb 28, 2025</td><td><span class="badge b-v">Attended</span></td><td><span class="badge b-p">⏳ Upload Pending</span></td></tr>
+            <tr><td><strong>TechSpark AI Challenge</strong><br><span style="color:var(--muted);font-size:10px">IIT Hyderabad</span></td><td><span class="hc-cat cat-ai" style="display:inline-block">AI/ML</span></td><td>Jan 15, 2025</td><td><span class="badge b-v">Attended</span></td><td><span class="badge b-v">✓ Verified</span></td></tr>
+            <tr><td><strong>HackCVR 2025</strong><br><span style="color:var(--muted);font-size:10px">CVR College</span></td><td><span class="hc-cat cat-web" style="display:inline-block">Web Dev</span></td><td>Mar 10, 2025</td><td><span class="badge b-v">Attended</span></td><td><span class="badge b-p">⏳ Under Review</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- S: TEAMS -->
+      <div class="page-view" id="p-teams">
+        <div class="ph"><div class="ph-row"><div><h1>Team Finder 👥</h1><p>Find teammates by skill compatibility</p></div><button class="btn-primary" onclick="openM('m-team')">+ Post Request</button></div></div>
+        <div class="filter-bar"><div class="search-box"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input placeholder="Search by skill: React, Python, IoT…"/></div><div class="fc on">All</div><div class="fc" onclick="toggleFC(this)">AI/ML</div><div class="fc" onclick="toggleFC(this)">Frontend</div><div class="fc" onclick="toggleFC(this)">Backend</div></div>
+        <div class="team-grid">
+          <div class="tc"><div class="tc-av" style="background:rgba(0,229,255,.1)">👨‍💻</div><div class="tc-name">Eshwar M.</div><div class="tc-role">2nd Year · CSE · 24B81A1215</div><div class="tc-skills"><span class="tc-sk">React</span><span class="tc-sk">Node.js</span><span class="tc-sk">MongoDB</span></div><p style="font-size:11px;color:var(--muted);margin-bottom:11px">Looking for AI/ML teammate for TechSpark</p><button class="btn-conn">Connect →</button></div>
+          <div class="tc"><div class="tc-av" style="background:rgba(0,255,148,.1)">👩‍💻</div><div class="tc-name">Vinay M.</div><div class="tc-role">2nd Year · IT · 24B81A1263</div><div class="tc-skills"><span class="tc-sk">Python</span><span class="tc-sk">TensorFlow</span><span class="tc-sk">Flask</span></div><p style="font-size:11px;color:var(--muted);margin-bottom:11px">Need frontend dev for SIH team</p><button class="btn-conn">Connect →</button></div>
+          <div class="tc"><div class="tc-av" style="background:rgba(139,92,246,.1)">🧑‍💻</div><div class="tc-name">Priya K.</div><div class="tc-role">2nd Year · ECE · 24B81A0442</div><div class="tc-skills"><span class="tc-sk">Arduino</span><span class="tc-sk">C++</span><span class="tc-sk">IoT</span></div><p style="font-size:11px;color:var(--muted);margin-bottom:11px">Team of 3 for IoT Innovators Cup</p><button class="btn-conn">Connect →</button></div>
+          <div class="tc"><div class="tc-av" style="background:rgba(255,208,0,.1)">👨‍🔬</div><div class="tc-name">Rahul T.</div><div class="tc-role">3rd Year · IT · 23B81A1204</div><div class="tc-skills"><span class="tc-sk">Solidity</span><span class="tc-sk">Web3</span><span class="tc-sk">React</span></div><p style="font-size:11px;color:var(--muted);margin-bottom:11px">Building DApp — need backend dev</p><button class="btn-conn">Connect →</button></div>
+          <div class="tc"><div class="tc-av" style="background:rgba(255,45,120,.1)">👩‍🎓</div><div class="tc-name">Sneha R.</div><div class="tc-role">2nd Year · CSE · 24B81A0591</div><div class="tc-skills"><span class="tc-sk">CTF</span><span class="tc-sk">Pentesting</span><span class="tc-sk">Linux</span></div><p style="font-size:11px;color:var(--muted);margin-bottom:11px">CyberShield CTF — need crypto expert</p><button class="btn-conn">Connect →</button></div>
+          <div class="tc"><div class="tc-av" style="background:rgba(255,92,0,.1)">🧑‍🚀</div><div class="tc-name">Arjun S.</div><div class="tc-role">3rd Year · MECH · 23B81A0312</div><div class="tc-skills"><span class="tc-sk">Python</span><span class="tc-sk">CAD</span><span class="tc-sk">Data Sci</span></div><p style="font-size:11px;color:var(--muted);margin-bottom:11px">Cross-dept team for Smart Cities</p><button class="btn-conn">Connect →</button></div>
+        </div>
+      </div>
+
+      <!-- S: HALL OF FAME -->
+      <div class="page-view" id="p-hof">
+        <div class="ph"><h1>Hall of Fame 🌟</h1><p>Admin-verified winning projects from CVR College</p></div>
+        <div class="hof-grid">
+          <div class="hof-card"><div class="hof-trophy">🥇</div><div class="hof-title">Rural Healthcare AI — SIH 2025</div><div class="hof-team">Team HackBridge · Balaji, Eshwar, Vinay</div><div class="hof-tags"><span class="hof-tag">AI/ML</span><span class="hof-tag">React</span><span class="hof-tag">Node.js</span></div><div class="hof-link">⬡ View on GitHub →</div></div>
+          <div class="hof-card"><div class="hof-trophy">🥈</div><div class="hof-title">SmartFarm IoT Platform</div><div class="hof-team">Team Agri-Tech · Priya K., Rahul M.</div><div class="hof-tags"><span class="hof-tag">IoT</span><span class="hof-tag">Raspberry Pi</span></div><div class="hof-link">⬡ View on GitHub →</div></div>
+          <div class="hof-card"><div class="hof-trophy">🥉</div><div class="hof-title">CampusPay — Digital Canteen</div><div class="hof-team">Team FinTech · Arjun S., Sneha R.</div><div class="hof-tags"><span class="hof-tag">React Native</span><span class="hof-tag">Blockchain</span></div><div class="hof-link">⬡ View on GitHub →</div></div>
+          <div class="hof-card"><div class="hof-trophy">🏆</div><div class="hof-title">NeuroSign — ASL Translator</div><div class="hof-team">Team Vision · Kiran P., Divya M.</div><div class="hof-tags"><span class="hof-tag">CV</span><span class="hof-tag">TensorFlow</span><span class="hof-tag">Flutter</span></div><div class="hof-link">⬡ View on GitHub →</div></div>
+        </div>
+      </div>
+
+      <!-- S: RESOURCES -->
+      <div class="page-view" id="p-resources">
+        <div class="ph"><h1>Resource Library 📚</h1><p>Past repos, guides &amp; winning architectures</p></div>
+        <div class="res-list">
+          <div class="res-item"><div class="res-ico">📁</div><div class="res-info"><div class="res-title">SIH 2025 — Rural Healthcare AI (Winner)</div><div class="res-meta">React + Node.js + MongoDB · Verified by Admin</div></div><span class="res-tag">GitHub</span></div>
+          <div class="res-item"><div class="res-ico">📘</div><div class="res-info"><div class="res-title">How to write a winning problem statement</div><div class="res-meta">Guide by Dr. B.B. Jayasingh · PDF · 2.4 MB</div></div><span class="res-tag">PDF</span></div>
+          <div class="res-item"><div class="res-ico">🎥</div><div class="res-info"><div class="res-title">MERN Stack Crash Course for Hackathons</div><div class="res-meta">YouTube · 4h 32m · 1.2k views from CVR</div></div><span class="res-tag">Video</span></div>
+          <div class="res-item"><div class="res-ico">📁</div><div class="res-info"><div class="res-title">SmartFarm IoT — Runner Up (Devfolio)</div><div class="res-meta">Arduino + Raspberry Pi + Firebase · Team Agri-Tech</div></div><span class="res-tag">GitHub</span></div>
+          <div class="res-item"><div class="res-ico">📋</div><div class="res-info"><div class="res-title">Hackathon Day-of Checklist</div><div class="res-meta">Notion · Updated March 2025</div></div><span class="res-tag">Notion</span></div>
+        </div>
+      </div>
+
+      <!-- S: NOTIFICATIONS -->
+      <div class="page-view" id="p-notifs">
+        <div class="ph"><h1>Notifications 🔔</h1></div>
+        <div class="notif-list">
+          <div class="notif n-g"><div class="notif-ico">✅</div><div><div class="notif-txt">Certificate for <strong>HackCVR 2025</strong> verified by Admin Dr. Jayasingh</div><div class="notif-time">2 hours ago</div></div></div>
+          <div class="notif n-o"><div class="notif-ico">⚠️</div><div><div class="notif-txt">Upload deadline for <strong>SIH 2025</strong> is in <strong>2 days</strong>. Upload now to avoid Incomplete status.</div><div class="notif-time">5 hours ago</div></div></div>
+          <div class="notif n-c"><div class="notif-ico">👥</div><div><div class="notif-txt"><strong>Eshwar Muraharishetti</strong> sent you a team join request for <strong>TechSpark AI Challenge</strong></div><div class="notif-time">Yesterday</div></div></div>
+          <div class="notif n-p"><div class="notif-ico">🎯</div><div><div class="notif-txt">New hackathon matching your skills: <strong>IoT Innovators Cup</strong> — closes in 18 days</div><div class="notif-time">2 days ago</div></div></div>
+          <div class="notif n-o"><div class="notif-ico">❌</div><div><div class="notif-txt">Certificate for <strong>Devpost Hackathon</strong> rejected. Reason: appears edited. Resubmit original.</div><div class="notif-time">3 days ago</div></div></div>
+        </div>
+      </div>
+
+      <!-- S: PROFILE -->
+      <div class="page-view" id="p-profile">
+        <div class="ph"><div class="ph-row"><div><h1>My Profile 👤</h1></div><button class="btn-sec">Edit Profile</button></div></div>
+        <div class="profile-hd"><div class="p-av">🎓</div><div><div class="p-name">Balaji Dara</div><div class="p-sub">B.Tech Information Technology · Year 2 · Section A</div><div class="p-chips"><span class="p-chip">Python</span><span class="p-chip">React</span><span class="p-chip">AI/ML</span><span class="p-chip">TensorFlow</span></div></div></div>
+        <div class="two-col">
+          <div class="panel"><div class="sec-title" style="margin-bottom:12px"><div class="sec-acc"></div>Personal Info</div>
+            <table style="width:100%;border-collapse:collapse">
+              <tr><td style="padding:7px 0;font-size:12px;color:var(--muted);width:38%">Roll Number</td><td style="font-size:13px;font-weight:600">24B81A1210</td></tr>
+              <tr><td style="padding:7px 0;font-size:12px;color:var(--muted)">Email</td><td style="font-size:13px">24b81a1210@cvr.ac.in</td></tr>
+              <tr><td style="padding:7px 0;font-size:12px;color:var(--muted)">Department</td><td style="font-size:13px">Information Technology</td></tr>
+              <tr><td style="padding:7px 0;font-size:12px;color:var(--muted)">Batch</td><td style="font-size:13px">2024–2028</td></tr>
+              <tr><td style="padding:7px 0;font-size:12px;color:var(--muted)">Mentor</td><td style="font-size:13px">Dr. B.B. Jayasingh</td></tr>
+            </table>
+          </div>
+          <div class="panel"><div class="sec-title" style="margin-bottom:12px"><div class="sec-acc c"></div>Skill Interests</div>
+            <div style="display:flex;flex-wrap:wrap;gap:7px">
+              <span style="padding:5px 12px;border-radius:7px;background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.22);font-size:11px;color:#c4b5fd">AI/ML</span>
+              <span style="padding:5px 12px;border-radius:7px;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.18);font-size:11px;color:var(--cyan)">Web Dev</span>
+              <span style="padding:5px 12px;border-radius:7px;background:rgba(0,255,148,.07);border:1px solid rgba(0,255,148,.18);font-size:11px;color:var(--green)">IoT</span>
+              <span style="padding:5px 12px;border-radius:7px;background:rgba(255,208,0,.08);border:1px solid rgba(255,208,0,.18);font-size:11px;color:var(--yellow)">Cloud</span>
+            </div>
+            <div style="margin-top:14px;font-size:12px;color:var(--muted)">Used to recommend matching hackathons to your dashboard.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ADMIN PAGES ══ -->
+
+      <!-- A: DASHBOARD -->
+      <div class="page-view" id="a-home">
+        <div class="ph"><div class="ph-row"><div><h1>Admin Dashboard 🛡️</h1><p>CVR College · Dept of IT — Real-time overview</p></div><div class="admin-tag">🛡️ Admin Access</div></div></div>
+        <div class="stats-grid">
+          <div class="sc p"><div class="sc-ico">⏳</div><div class="sc-num">7</div><div class="sc-lbl">Pending Audits</div><div class="sc-delta dn">Needs attention</div></div>
+          <div class="sc g"><div class="sc-ico">🎓</div><div class="sc-num">486</div><div class="sc-lbl">Registered Students</div><div class="sc-delta up">↑ 12 this week</div></div>
+          <div class="sc o"><div class="sc-ico">✅</div><div class="sc-num">1,204</div><div class="sc-lbl">Verified Certs</div><div class="sc-delta up">↑ 48 this month</div></div>
+          <div class="sc c"><div class="sc-ico">⚡</div><div class="sc-num">24</div><div class="sc-lbl">Active Events</div><div class="sc-delta">Across all depts</div></div>
+          <div class="sc v"><div class="sc-ico">⬡</div><div class="sc-num">4</div><div class="sc-lbl">GitHub Reviews</div><div class="sc-delta">Hall of Fame queue</div></div>
+        </div>
+        <div class="two-col">
+          <div><div class="sec-title"><div class="sec-acc p"></div>Dept Participation</div>
+            <div class="panel"><div class="bar-chart">
+              <div class="bar-g"><div class="bar" style="height:88px;background:linear-gradient(180deg,var(--cyan),rgba(0,229,255,.25))"></div><div class="bar-lbl">IT</div></div>
+              <div class="bar-g"><div class="bar" style="height:72px;background:linear-gradient(180deg,var(--orange),rgba(255,92,0,.25))"></div><div class="bar-lbl">CSE</div></div>
+              <div class="bar-g"><div class="bar" style="height:54px;background:linear-gradient(180deg,var(--green),rgba(0,255,148,.25))"></div><div class="bar-lbl">ECE</div></div>
+              <div class="bar-g"><div class="bar" style="height:38px;background:linear-gradient(180deg,var(--yellow),rgba(255,208,0,.25))"></div><div class="bar-lbl">EEE</div></div>
+              <div class="bar-g"><div class="bar" style="height:26px;background:linear-gradient(180deg,var(--violet),rgba(139,92,246,.25))"></div><div class="bar-lbl">MECH</div></div>
+              <div class="bar-g"><div class="bar" style="height:16px;background:linear-gradient(180deg,var(--pink),rgba(255,45,120,.25))"></div><div class="bar-lbl">CIVIL</div></div>
+            </div></div>
+          </div>
+          <div><div class="sec-title"><div class="sec-acc y"></div>Skill Domain Trends</div>
+            <div class="panel"><div class="pie-wrap">
+              <div class="pie" style="background:conic-gradient(#8B5CF6 0% 35%,#00E5FF 35% 60%,#00FF94 60% 75%,#FFD000 75% 87%,#FF2D78 87% 100%)"></div>
+              <div class="pie-leg">
+                <div class="pie-itm"><div class="pie-dot" style="background:#8B5CF6"></div>AI/ML — 35%</div>
+                <div class="pie-itm"><div class="pie-dot" style="background:#00E5FF"></div>Web Dev — 25%</div>
+                <div class="pie-itm"><div class="pie-dot" style="background:#00FF94"></div>IoT — 15%</div>
+                <div class="pie-itm"><div class="pie-dot" style="background:#FFD000"></div>Cloud — 12%</div>
+                <div class="pie-itm"><div class="pie-dot" style="background:#FF2D78"></div>Security — 13%</div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+        <div class="sec-title"><div class="sec-acc p"></div>Recent Audit Activity</div>
+        <div class="audit-list">
+          <div class="ai-item"><div class="ai-av">🎓</div><div class="ai-info"><div class="ai-name">Balaji Dara — HackCVR 2025 Certificate</div><div class="ai-sub">24B81A1210 · IT · Submitted 2 days ago</div></div><div class="ai-acts"><button class="btn-app" onclick="auditAction(this,'approve')">✓ Approve</button><button class="btn-rej" onclick="auditAction(this,'reject')">✗ Reject</button></div></div>
+          <div class="ai-item"><div class="ai-av">🎓</div><div class="ai-info"><div class="ai-name">Priya K. — IoT Innovators Certificate</div><div class="ai-sub">24B81A0442 · ECE · Submitted 3 days ago</div></div><div class="ai-acts"><button class="btn-app" onclick="auditAction(this,'approve')">✓ Approve</button><button class="btn-rej" onclick="auditAction(this,'reject')">✗ Reject</button></div></div>
+          <div class="ai-item"><div class="ai-av">🎓</div><div class="ai-info"><div class="ai-name">Rahul T. — Web3 Builders Hackathon</div><div class="ai-sub">23B81A1204 · IT · Submitted 4 days ago</div></div><div class="ai-acts"><button class="btn-app" onclick="auditAction(this,'approve')">✓ Approve</button><button class="btn-rej" onclick="auditAction(this,'reject')">✗ Reject</button></div></div>
+        </div>
+      </div>
+
+      <!-- A: AUDIT QUEUE -->
+      <div class="page-view" id="a-audit">
+        <div class="ph"><div class="ph-row"><div><h1>Audit Queue 🔍</h1><p>Review &amp; verify student certificate submissions</p></div><div class="admin-tag">7 Pending</div></div></div>
+        <div class="audit-list">
+          <div class="ai-item"><div class="ai-av">🎓</div><div class="ai-info"><div class="ai-name">Balaji Dara — HackCVR 2025 Participation</div><div class="ai-sub">24B81A1210 · IT · PDF · 2.1MB · 2 days ago</div></div><div class="ai-acts"><button class="btn-sec" style="font-size:11px;padding:6px 11px">👁 View</button><button class="btn-app" onclick="auditAction(this,'approve')">✓ Approve</button><button class="btn-rej" onclick="auditAction(this,'reject')">✗ Reject</button></div></div>
+          <div class="ai-item"><div class="ai-av">🎓</div><div class="ai-info"><div class="ai-name">Priya K. — IoT Innovators Runner Up</div><div class="ai-sub">24B81A0442 · ECE · PDF · 1.8MB · 3 days ago</div></div><div class="ai-acts"><button class="btn-sec" style="font-size:11px;padding:6px 11px">👁 View</button><button class="btn-app" onclick="auditAction(this,'approve')">✓ Approve</button><button class="btn-rej" onclick="auditAction(this,'reject')">✗ Reject</button></div></div>
+          <div class="ai-item"><div class="ai-av">🎓</div><div class="ai-info"><div class="ai-name">Rahul T. — Web3 Builders Participation</div><div class="ai-sub">23B81A1204 · IT · PDF · 3.2MB · 4 days ago</div></div><div class="ai-acts"><button class="btn-sec" style="font-size:11px;padding:6px 11px">👁 View</button><button class="btn-app" onclick="auditAction(this,'approve')">✓ Approve</button><button class="btn-rej" onclick="auditAction(this,'reject')">✗ Reject</button></div></div>
+          <div class="ai-item"><div class="ai-av">🎓</div><div class="ai-info"><div class="ai-name">Sneha R. — CyberShield CTF Top 10</div><div class="ai-sub">24B81A0591 · CSE · PNG · 890KB · 5 days ago</div></div><div class="ai-acts"><button class="btn-sec" style="font-size:11px;padding:6px 11px">👁 View</button><button class="btn-app" onclick="auditAction(this,'approve')">✓ Approve</button><button class="btn-rej" onclick="auditAction(this,'reject')">✗ Reject</button></div></div>
+          <div class="ai-item"><div class="ai-av">🎓</div><div class="ai-info"><div class="ai-name">Vinay M. — TechSpark AI 3rd Place</div><div class="ai-sub">24B81A1263 · IT · PDF · 2.3MB · 1 week ago</div></div><div class="ai-acts"><button class="btn-sec" style="font-size:11px;padding:6px 11px">👁 View</button><button class="btn-app" onclick="auditAction(this,'approve')">✓ Approve</button><button class="btn-rej" onclick="auditAction(this,'reject')">✗ Reject</button></div></div>
+        </div>
+      </div>
+
+      <!-- A: MANAGE EVENTS -->
+      <div class="page-view" id="a-events">
+        <div class="ph"><div class="ph-row"><div><h1>Manage Events ⚡</h1><p>All hackathons posted on HackBridge</p></div><button class="btn-primary" onclick="openM('m-post-event')">+ Post Event</button></div></div>
+        <table class="data-table">
+          <thead><tr><th>Event</th><th>Category</th><th>Registrations</th><th>Deadline</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><strong>TechSpark AI Challenge</strong><br><span style="font-size:10px;color:var(--muted)">IIT Hyderabad</span></td><td><span class="hc-cat cat-ai">AI/ML</span></td><td>📋 128</td><td>Apr 10, 2025</td><td><span class="badge b-v">Live</span></td><td><button class="btn-sec" style="font-size:11px;padding:5px 10px">Edit</button></td></tr>
+            <tr><td><strong>BuildFast Hackathon</strong><br><span style="font-size:10px;color:var(--muted)">DevCircle</span></td><td><span class="hc-cat cat-web">Web Dev</span></td><td>📋 84</td><td>Apr 17, 2025</td><td><span class="badge b-v">Live</span></td><td><button class="btn-sec" style="font-size:11px;padding:5px 10px">Edit</button></td></tr>
+            <tr><td><strong>CyberShield CTF 2025</strong><br><span style="font-size:10px;color:var(--muted)">CERT-In</span></td><td><span class="hc-cat cat-sec">Security</span></td><td>📋 203</td><td>Apr 8, 2025</td><td><span class="badge b-p" style="background:rgba(255,92,0,.12);color:var(--orange);border-color:rgba(255,92,0,.22)">Closing</span></td><td><button class="btn-sec" style="font-size:11px;padding:5px 10px">Edit</button></td></tr>
+            <tr><td><strong>Smart India Hackathon '25</strong><br><span style="font-size:10px;color:var(--muted)">Govt of India</span></td><td><span class="hc-cat cat-op">Open</span></td><td>📋 512</td><td>Feb 28, 2025</td><td><span class="badge b-r">Closed</span></td><td><button class="btn-sec" style="font-size:11px;padding:5px 10px">View</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- A: STUDENTS -->
+      <div class="page-view" id="a-students">
+        <div class="ph"><h1>All Students 🎓</h1><p>486 registered students across CVR College</p></div>
+        <div class="filter-bar"><div class="search-box"><svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input placeholder="Search by name, roll number…"/></div><div class="fc on">All</div><div class="fc" onclick="toggleFC(this)">IT</div><div class="fc" onclick="toggleFC(this)">CSE</div><div class="fc" onclick="toggleFC(this)">ECE</div></div>
+        <table class="data-table">
+          <thead><tr><th>Student</th><th>Dept</th><th>Verified Certs</th><th>Wins</th><th>Last Active</th><th>Portfolio</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Balaji Dara</strong><br><span style="font-size:10px;color:var(--muted)">24B81A1210</span></td><td>IT</td><td><span style="color:var(--green);font-weight:700">8</span></td><td>🥇 3</td><td>Today</td><td><span class="badge b-v">Strong</span></td></tr>
+            <tr><td><strong>Eshwar M.</strong><br><span style="font-size:10px;color:var(--muted)">24B81A1215</span></td><td>IT</td><td><span style="color:var(--green);font-weight:700">6</span></td><td>🥈 2</td><td>Yesterday</td><td><span class="badge b-v">Strong</span></td></tr>
+            <tr><td><strong>Vinay M.</strong><br><span style="font-size:10px;color:var(--muted)">24B81A1263</span></td><td>IT</td><td><span style="color:var(--yellow);font-weight:700">4</span></td><td>🥉 1</td><td>2 days ago</td><td><span class="badge b-p">Growing</span></td></tr>
+            <tr><td><strong>Priya K.</strong><br><span style="font-size:10px;color:var(--muted)">24B81A0442</span></td><td>ECE</td><td><span style="color:var(--yellow);font-weight:700">3</span></td><td>— 0</td><td>3 days ago</td><td><span class="badge b-p">Growing</span></td></tr>
+            <tr><td><strong>Sneha R.</strong><br><span style="font-size:10px;color:var(--muted)">24B81A0591</span></td><td>CSE</td><td><span style="color:var(--green);font-weight:700">5</span></td><td>🥇 1</td><td>Today</td><td><span class="badge b-v">Strong</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- A: ANALYTICS -->
+      <div class="page-view" id="a-analytics">
+        <div class="ph"><h1>Skill Analytics 📈</h1><p>Institutional trends for placements &amp; accreditation</p></div>
+        <div class="stats-grid">
+          <div class="sc v"><div class="sc-ico">🤖</div><div class="sc-num">35%</div><div class="sc-lbl">AI/ML Dominance</div><div class="sc-delta up">↑ 8% from last sem</div></div>
+          <div class="sc c"><div class="sc-ico">🌐</div><div class="sc-num">25%</div><div class="sc-lbl">Web Dev Activity</div><div class="sc-delta up">↑ 3% growth</div></div>
+          <div class="sc o"><div class="sc-ico">📡</div><div class="sc-num">15%</div><div class="sc-lbl">IoT Engagement</div><div class="sc-delta">Steady growth</div></div>
+          <div class="sc p"><div class="sc-ico">🔐</div><div class="sc-num">13%</div><div class="sc-lbl">Security Track</div><div class="sc-delta up">↑ New trend</div></div>
+        </div>
+        <div class="two-col">
+          <div class="panel"><div class="sec-title" style="margin-bottom:14px"><div class="sec-acc"></div>Participation by Department</div>
+            <div class="bar-chart" style="height:110px">
+              <div class="bar-g"><div class="bar" style="height:105px;background:linear-gradient(180deg,var(--cyan),rgba(0,229,255,.18))"></div><div class="bar-lbl">IT (89%)</div></div>
+              <div class="bar-g"><div class="bar" style="height:84px;background:linear-gradient(180deg,var(--orange),rgba(255,92,0,.18))"></div><div class="bar-lbl">CSE (72%)</div></div>
+              <div class="bar-g"><div class="bar" style="height:63px;background:linear-gradient(180deg,var(--green),rgba(0,255,148,.18))"></div><div class="bar-lbl">ECE (54%)</div></div>
+              <div class="bar-g"><div class="bar" style="height:42px;background:linear-gradient(180deg,var(--yellow),rgba(255,208,0,.18))"></div><div class="bar-lbl">EEE (36%)</div></div>
+              <div class="bar-g"><div class="bar" style="height:28px;background:linear-gradient(180deg,var(--violet),rgba(139,92,246,.18))"></div><div class="bar-lbl">MECH (24%)</div></div>
+            </div>
+          </div>
+          <div class="panel"><div class="sec-title" style="margin-bottom:14px"><div class="sec-acc y"></div>Skill Domain Split</div>
+            <div class="pie-wrap">
+              <div class="pie" style="background:conic-gradient(#8B5CF6 0% 35%,#00E5FF 35% 60%,#00FF94 60% 75%,#FFD000 75% 87%,#FF2D78 87% 100%);width:95px;height:95px"></div>
+              <div class="pie-leg">
+                <div class="pie-itm"><div class="pie-dot" style="background:#8B5CF6"></div>AI/ML — 35%</div>
+                <div class="pie-itm"><div class="pie-dot" style="background:#00E5FF"></div>Web Dev — 25%</div>
+                <div class="pie-itm"><div class="pie-dot" style="background:#00FF94"></div>IoT — 15%</div>
+                <div class="pie-itm"><div class="pie-dot" style="background:#FFD000"></div>Cloud — 12%</div>
+                <div class="pie-itm"><div class="pie-dot" style="background:#FF2D78"></div>Security — 13%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- A: HOF -->
+      <div class="page-view" id="a-hof">
+        <div class="ph"><div class="ph-row"><div><h1>Hall of Fame 🌟</h1><p>Admin-curated winning projects</p></div><button class="btn-primary">+ Add Project</button></div></div>
+        <div class="hof-grid">
+          <div class="hof-card"><div class="hof-trophy">🥇</div><div class="hof-title">Rural Healthcare AI — SIH 2025</div><div class="hof-team">Balaji, Eshwar, Vinay · IT</div><div class="hof-tags"><span class="hof-tag">AI/ML</span><span class="hof-tag">React</span></div><div class="hof-link">⬡ github.com/hackbridge/rural-ai</div></div>
+          <div class="hof-card"><div class="hof-trophy">🥈</div><div class="hof-title">SmartFarm IoT Platform</div><div class="hof-team">Priya K., Rahul M. · ECE</div><div class="hof-tags"><span class="hof-tag">IoT</span><span class="hof-tag">Firebase</span></div><div class="hof-link">⬡ github.com/hackbridge/smartfarm</div></div>
+          <div class="hof-card"><div class="hof-trophy">🏆</div><div class="hof-title">NeuroSign — ASL Translator</div><div class="hof-team">Kiran P., Divya M. · CSE</div><div class="hof-tags"><span class="hof-tag">CV</span><span class="hof-tag">TensorFlow</span></div><div class="hof-link">⬡ github.com/hackbridge/neurosign</div></div>
+        </div>
+      </div>
+
+      <!-- A: GITHUB REQUESTS -->
+      <div class="page-view" id="a-github">
+        <div class="ph"><h1>GitHub Requests ⬡</h1><p>Review student project submissions for Hall of Fame</p></div>
+        <div class="audit-list">
+          <div class="ai-item"><div class="ai-av" style="background:rgba(0,229,255,.1)">⬡</div><div class="ai-info"><div class="ai-name">CampusPay — Digital Canteen App</div><div class="ai-sub">Arjun S. · github.com/arjuns/campuspay · React Native + Blockchain</div></div><div class="ai-acts"><button class="btn-sec" style="font-size:11px;padding:6px 11px">👁 Review</button><button class="btn-app" onclick="auditAction(this,'approve')">✓ Add to HoF</button><button class="btn-rej" onclick="auditAction(this,'reject')">✗ Decline</button></div></div>
+          <div class="ai-item"><div class="ai-av" style="background:rgba(0,229,255,.1)">⬡</div><div class="ai-info"><div class="ai-name">EduBot — College FAQ Chatbot</div><div class="ai-sub">Divya M. · github.com/divyam/edubot · Python + NLP + Flask</div></div><div class="ai-acts"><button class="btn-sec" style="font-size:11px;padding:6px 11px">👁 Review</button><button class="btn-app" onclick="auditAction(this,'approve')">✓ Add to HoF</button><button class="btn-rej" onclick="auditAction(this,'reject')">✗ Decline</button></div></div>
+          <div class="ai-item"><div class="ai-av" style="background:rgba(0,229,255,.1)">⬡</div><div class="ai-info"><div class="ai-name">ParkSense — Smart Parking IoT</div><div class="ai-sub">Kiran P. · github.com/kiranp/parksense · Arduino + Firebase + React</div></div><div class="ai-acts"><button class="btn-sec" style="font-size:11px;padding:6px 11px">👁 Review</button><button class="btn-app" onclick="auditAction(this,'approve')">✓ Add to HoF</button><button class="btn-rej" onclick="auditAction(this,'reject')">✗ Decline</button></div></div>
+          <div class="ai-item"><div class="ai-av" style="background:rgba(0,229,255,.1)">⬡</div><div class="ai-info"><div class="ai-name">TrackMyHealth — Wearable Dashboard</div><div class="ai-sub">Sneha R. · github.com/snehar/trackmyhealth · Flutter + ML + Firebase</div></div><div class="ai-acts"><button class="btn-sec" style="font-size:11px;padding:6px 11px">👁 Review</button><button class="btn-app" onclick="auditAction(this,'approve')">✓ Add to HoF</button><button class="btn-rej" onclick="auditAction(this,'reject')">✗ Decline</button></div></div>
+        </div>
+      </div>
+
+      <!-- A: REVIEWS -->
+      <div class="page-view" id="a-reviews">
+        <div class="ph"><h1>Review Analysis ⭐</h1><p>Student sentiment on hackathon experience quality</p></div>
+        <div class="stats-grid">
+          <div class="sc g"><div class="sc-ico">⭐</div><div class="sc-num">4.7</div><div class="sc-lbl">Avg Event Rating</div></div>
+          <div class="sc c"><div class="sc-ico">💬</div><div class="sc-num">312</div><div class="sc-lbl">Total Reviews</div></div>
+          <div class="sc o"><div class="sc-ico">👍</div><div class="sc-num">89%</div><div class="sc-lbl">Positive Sentiment</div></div>
+        </div>
+        <div class="panel">
+          <div class="sec-title" style="margin-bottom:14px"><div class="sec-acc"></div>Event-wise Ratings</div>
+          <table class="data-table" style="width:100%">
+            <thead><tr><th>Event</th><th>UX</th><th>Difficulty</th><th>Judging</th><th>Overall</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Smart India Hackathon</strong></td><td>⭐ 4.8</td><td>⭐ 4.2</td><td>⭐ 4.9</td><td><span style="color:var(--green);font-weight:700">4.6</span></td></tr>
+              <tr><td><strong>TechSpark AI Challenge</strong></td><td>⭐ 4.5</td><td>⭐ 4.7</td><td>⭐ 4.3</td><td><span style="color:var(--green);font-weight:700">4.5</span></td></tr>
+              <tr><td><strong>BuildFast Hackathon</strong></td><td>⭐ 3.9</td><td>⭐ 3.5</td><td>⭐ 3.2</td><td><span style="color:var(--yellow);font-weight:700">3.5</span></td></tr>
+              <tr><td><strong>CyberShield CTF 2025</strong></td><td>⭐ 4.9</td><td>⭐ 4.8</td><td>⭐ 4.7</td><td><span style="color:var(--green);font-weight:700">4.8</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- A: SEND ALERTS -->
+      <div class="page-view" id="a-alerts">
+        <div class="ph"><h1>Send Alerts 📣</h1><p>Push notifications via Nodemailer</p></div>
+        <div class="panel" style="max-width:540px">
+          <div class="sec-title" style="margin-bottom:18px"><div class="sec-acc p"></div>Compose Alert</div>
+          <div class="m-field"><label>Target Audience</label><select><option>All Students</option><option>IT Department</option><option>CSE Department</option><option>Specific Event Registrants</option></select></div>
+          <div class="m-field"><label>Alert Type</label><select><option>Deadline Reminder</option><option>New Event Posted</option><option>Certificate Status Update</option><option>Custom Message</option></select></div>
+          <div class="m-field"><label>Subject</label><input type="text" placeholder="Certificate Upload Deadline — Action Required"/></div>
+          <div class="m-field"><label>Message</label><textarea rows="4" placeholder="Dear Student, this is a reminder that your certificate upload deadline is approaching…"></textarea></div>
+          <button class="btn-primary" style="margin-top:8px" onclick="sendAlert(this)">📣 Send Alert</button>
+        </div>
+      </div>
+
+    </div><!-- end main-content -->
+  </div><!-- end app-body -->
+</div><!-- end screen-dashboard -->
+
+<!-- ══ MODALS ══ -->
+<div class="modal-overlay" id="m-hack">
+  <div class="modal"><button class="modal-x" onclick="closeM('m-hack')">✕</button>
+    <div class="modal-banner" style="background:linear-gradient(135deg,#1a0533,#2d1b69)">🤖</div>
+    <h2>TechSpark AI Challenge 2025</h2><p>IIT Hyderabad · Online + Offline · 48 Hours</p>
+    <div class="m-chips"><span class="m-chip">📅 Apr 10–12</span><span class="m-chip">👥 2–4 members</span><span class="m-chip">💰 ₹50,000</span><span class="m-chip">🤖 AI/ML</span></div>
+    <div class="m-field"><label>Team Name</label><input type="text" placeholder="Enter your team name"/></div>
+    <div class="m-field"><label>Team Members (Roll Numbers)</label><input type="text" placeholder="24B81A1210, 24B81A1215…"/></div>
+    <div class="m-field"><label>Skill Track</label><select><option>NLP</option><option>Computer Vision</option><option>Generative AI</option><option>Reinforcement Learning</option></select></div>
+    <div class="m-btns"><button class="btn-primary" onclick="submitReg(this,'m-hack')">Register Now →</button><button class="btn-sec" onclick="closeM('m-hack')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-upload">
+  <div class="modal"><button class="modal-x" onclick="closeM('m-upload')">✕</button>
+    <h2>Upload Certificate 📜</h2><p>Submit proof-of-work for Admin verification</p>
+    <div class="m-field"><label>Event Name</label><input type="text" placeholder="e.g. TechSpark AI Challenge 2025"/></div>
+    <div class="m-field"><label>Achievement Type</label><select><option>Participation</option><option>Winner — 1st Place</option><option>Runner Up</option><option>3rd Place</option><option>Special Award</option></select></div>
+    <div class="m-field"><label>Certificate File (PDF/PNG)</label><input type="file" style="padding:9px"/></div>
+    <div class="m-field"><label>Notes</label><textarea rows="2" placeholder="Any info for the Admin…"></textarea></div>
+    <div class="m-btns"><button class="btn-primary" onclick="submitReg(this,'m-upload')">Submit for Review →</button><button class="btn-sec" onclick="closeM('m-upload')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-team">
+  <div class="modal"><button class="modal-x" onclick="closeM('m-team')">✕</button>
+    <h2>Post Team Request 👥</h2><p>Find teammates by skill compatibility</p>
+    <div class="m-field"><label>Hackathon / Event</label><input type="text" placeholder="e.g. TechSpark AI Challenge 2025"/></div>
+    <div class="m-field"><label>Skill Needed</label><input type="text" placeholder="e.g. React Developer, IoT Specialist…"/></div>
+    <div class="m-field"><label>Team Size Needed</label><select><option>Looking for 1 more</option><option>Looking for 2 more</option><option>Looking for 3 more</option><option>Starting fresh</option></select></div>
+    <div class="m-field"><label>Your Message</label><textarea rows="3" placeholder="Hey! Working on AI solution for SIH…"></textarea></div>
+    <div class="m-btns"><button class="btn-primary" onclick="submitReg(this,'m-team')">Post Request →</button><button class="btn-sec" onclick="closeM('m-team')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-post-event">
+  <div class="modal"><button class="modal-x" onclick="closeM('m-post-event')">✕</button>
+    <h2>Post New Event ⚡</h2><p>Add a hackathon or workshop to HackBridge</p>
+    <div class="m-field"><label>Event Name</label><input type="text" placeholder="e.g. HackCVR 2025"/></div>
+    <div class="m-field"><label>Organizer</label><input type="text" placeholder="e.g. CVR College of Engineering"/></div>
+    <div class="m-field"><label>Category</label><select><option>AI/ML</option><option>Web Dev</option><option>IoT</option><option>Security</option><option>Blockchain</option><option>Open</option></select></div>
+    <div class="m-field"><label>Registration Deadline</label><input type="date"/></div>
+    <div class="m-field"><label>Prize Pool</label><input type="text" placeholder="₹50,000 / No Prize / Certificates"/></div>
+    <div class="m-field"><label>Description</label><textarea rows="3" placeholder="Brief description…"></textarea></div>
+    <div class="m-btns"><button class="btn-primary" onclick="submitReg(this,'m-post-event')">Post Event →</button><button class="btn-sec" onclick="closeM('m-post-event')">Cancel</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-reg">
+  <div class="modal"><button class="modal-x" onclick="closeM('m-reg')">✕</button>
+    <h2>Quick Register ⚡</h2><p>Find and join an open hackathon</p>
+    <div class="m-field"><label>Search Event</label><input type="text" placeholder="Type event name or category…"/></div>
+    <div class="m-btns"><button class="btn-primary" onclick="closeM('m-reg');showPage('p-hacks',document.querySelector('#sb-student .nav-item:nth-child(2)'),'s')">Browse All Events →</button></div>
+  </div>
+</div>
+
+<script>
+// ══ STATE ════════════════════════════════════════
+let currentRole = 'student';
+let currentView = 'student';
+let loginRole   = 'student';
+
+// ══ AUTH TAB SWITCH ───────────────────────────────
+function switchAuthTab(tab) {
+  document.getElementById('login-panel').style.display = tab==='login' ? 'block' : 'none';
+  document.getElementById('signup-panel').style.display = tab==='signup' ? 'block' : 'none';
+  document.getElementById('tl').classList.toggle('active', tab==='login');
+  document.getElementById('ts').classList.toggle('active', tab==='signup');
+}
+
+// ══ ROLE PICKER ───────────────────────────────────
+function pickRole(r) {
+  loginRole = r;
+  ['student','organizer','admin'].forEach(x => {
+    const b = document.getElementById('rl-'+x[0]);
+    b.className = 'role-btn';
+    if(x===r) b.classList.add(r==='student'?'rs':r==='organizer'?'ro':'ra');
+  });
+}
+function pickSignupRole(r) {
+  ['student','organizer'].forEach(x => {
+    const b = document.getElementById('sr-'+x[0]);
+    b.className = 'role-btn';
+    if(x===r) b.classList.add(r==='student'?'rs':'ro');
+  });
+}
+
+// ══ LOGIN FLOW ────────────────────────────────────
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pw    = document.getElementById('login-pw').value;
+  if(!email||!pw){ shakeBtn('login-btn'); return; }
+  transitionToDashboard(loginRole, email);
+}
+function doSignup() {
+  transitionToDashboard('student','new.user@cvr.ac.in');
+}
+function shakeBtn(id){
+  const b=document.getElementById(id);
+  b.style.animation='shake .35s ease';
+  setTimeout(()=>b.style.animation='',400);
+}
+
+// ══ TRANSITION ANIMATION ──────────────────────────
+function transitionToDashboard(role, email) {
+  currentRole = role;
+  const isAdmin = role==='admin';
+  const name = isAdmin ? 'Dr. B.B. Jayasingh' : 'Balaji Dara';
+
+  // Update overlay text
+  const msgs = ['Verifying credentials…','Loading your workspace…','Setting up dashboard…'];
+  let i=0;
+  document.getElementById('tl-msg').textContent = msgs[0];
+  document.getElementById('tl-sub').textContent = isAdmin ? 'Admin access granted' : 'Welcome back, ' + name.split(' ')[0];
+
+  // Show overlay
+  const ov = document.getElementById('transition-overlay');
+  ov.classList.add('show');
+  setTimeout(()=>{ document.getElementById('tl-fill').style.width='100%'; },100);
+
+  const msgTimer = setInterval(()=>{
+    i++;
+    if(i<msgs.length) document.getElementById('tl-msg').textContent=msgs[i];
+  },400);
+
+  setTimeout(()=>{
+    clearInterval(msgTimer);
+    ov.classList.remove('show');
+    document.getElementById('tl-fill').style.width='0%';
+
+    // Update user info
+    document.getElementById('tb-username').textContent = name;
+    document.getElementById('sb-name').textContent = isAdmin ? 'Dr. B.B. Jayasingh' : 'Balaji Dara';
+
+    // Show dashboard screen
+    const loginSc = document.getElementById('screen-login');
+    const dashSc  = document.getElementById('screen-dashboard');
+    loginSc.classList.remove('active');
+    loginSc.classList.add('exit');
+    setTimeout(()=>loginSc.classList.remove('exit'),600);
+    dashSc.classList.add('active');
+
+    // Set view based on role
+    switchView(isAdmin ? 'admin' : 'student');
+  }, 1500);
+}
+
+// ══ DASHBOARD VIEW SWITCH ─────────────────────────
+function switchView(v) {
+  currentView = v;
+  const isAdmin = v==='admin';
+
+  document.getElementById('sb-student').style.display = isAdmin ? 'none' : 'flex';
+  document.getElementById('sb-admin').style.display   = isAdmin ? 'flex' : 'none';
+
+  // hide all pages, show correct one
+  document.querySelectorAll('.page-view').forEach(p=>p.classList.remove('active'));
+  document.getElementById(isAdmin?'a-home':'p-home').classList.add('active');
+
+  // Reset sidebar active states
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const firstNav = document.querySelector((isAdmin?'#sb-admin':'#sb-student')+' .nav-item');
+  if(firstNav) firstNav.classList.add('active');
+
+  // Update topbar
+  const badge = document.getElementById('tb-badge');
+  badge.textContent = isAdmin ? '🛡️ Admin' : '🎓 Student';
+  badge.className = 'tb-role-badge ' + (isAdmin?'admin':'student');
+  document.getElementById('vb-s').className = 'tb-vbtn' + (isAdmin?'':' vs');
+  document.getElementById('vb-a').className = 'tb-vbtn' + (isAdmin?' va':'');
+}
+
+// ══ PAGE NAVIGATION ───────────────────────────────
+function showPage(id, el, side) {
+  const prefix = side==='s' ? '#sb-student' : '#sb-admin';
+  document.querySelectorAll(prefix+' .nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.page-view').forEach(p=>p.classList.remove('active'));
+  const pg = document.getElementById(id);
+  if(pg) pg.classList.add('active');
+  if(el) el.classList.add('active');
+}
+
+// ══ LOGOUT ────────────────────────────────────────
+function doLogout() {
+  const dash = document.getElementById('screen-dashboard');
+  const login = document.getElementById('screen-login');
+  dash.classList.remove('active');
+  dash.classList.add('exit');
+  setTimeout(()=>{
+    dash.classList.remove('exit');
+    login.classList.add('active');
+    // reset login form
+    document.getElementById('login-email').value='';
+    document.getElementById('login-pw').value='';
+    switchAuthTab('login');
+    pickRole('student');
+    switchView('student');
+  },500);
+}
+
+// ══ MODALS ────────────────────────────────────────
+function openM(id){ document.getElementById(id).classList.add('open'); }
+function closeM(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+// ══ HACKATHON REGISTER ────────────────────────────
+function regHack(btn) {
+  btn.textContent='✓ Registered';
+  btn.className='btn-reg btn-regd';
+}
+
+// ══ SUBMIT MODAL ─────────────────────────────────
+function submitReg(btn,modalId) {
+  btn.textContent='Processing…';
+  btn.style.opacity='.7';
+  setTimeout(()=>{
+    btn.textContent='✓ Done!';
+    btn.style.background='linear-gradient(135deg,#00FF94,#00B86B)';
+    btn.style.opacity='1';
+    setTimeout(()=>{ closeM(modalId); btn.textContent=btn.textContent; btn.style.background=''; },1200);
+  },1000);
+}
+
+// ══ AUDIT ACTIONS ─────────────────────────────────
+function auditAction(btn,type) {
+  const row = btn.closest('.ai-item');
+  row.style.opacity='.4';
+  row.style.transition='opacity .3s';
+  const acts = btn.closest('.ai-acts');
+  acts.innerHTML = type==='approve'
+    ? '<span style="color:var(--green);font-size:12px;font-weight:700">✓ Approved</span>'
+    : '<span style="color:var(--pink);font-size:12px;font-weight:700">✗ Rejected</span>';
+}
+
+// ══ SEND ALERT ────────────────────────────────────
+function sendAlert(btn) {
+  btn.textContent='Sending…';
+  setTimeout(()=>{
+    btn.textContent='✓ Alert Sent to 486 Students!';
+    btn.style.background='linear-gradient(135deg,#00FF94,#00B86B)';
+    setTimeout(()=>{ btn.textContent='📣 Send Alert'; btn.style.background=''; },2500);
+  },1200);
+}
+
+// ══ FILTER CHIPS ──────────────────────────────────
+function toggleFC(el){ el.classList.toggle('on'); }
+
+// ══ DEMO SHORTCUT: press D to go directly to dashboard ──
+document.addEventListener('keydown',e=>{
+  if(e.key==='d'&&document.getElementById('screen-login').classList.contains('active')) {
+    transitionToDashboard('student','demo@cvr.ac.in');
+  }
+  if(e.key==='a'&&document.getElementById('screen-login').classList.contains('active')) {
+    transitionToDashboard('admin','admin@cvr.ac.in');
+  }
+});
+
+// Shake keyframe
+const styleEl=document.createElement('style');
+styleEl.textContent='@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}';
+document.head.appendChild(styleEl);
+</script>
+</body>
+</html>
